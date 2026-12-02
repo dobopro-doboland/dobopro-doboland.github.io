@@ -157,7 +157,7 @@
     <p class="hint">交通費は「現地に来るため」の移動費です。車で来た場合はガソリン・ETCを選びます。<b>現地でのレンタカー・ガソリン代もここ（交通費）で申請</b>してください（交通手段で「レンタカー」「ガソリン」を選ぶ）。<b>何件でもまとめて申請できます</b>（1件＝領収書1枚）。</p>
     <div id="tCards"></div>
     <div class="bar"><button class="btn sub" type="button" id="tAdd" onclick="addTrans()">＋ 交通費を追加</button><span class="total" id="tTotal"></span></div>
-    <div class="bar"><span class="hint">領収書は「交通費／あなたの名前」フォルダに自動で保存されます。「本人立替」の分は全額あなた（支払った人）に給与と一緒に精算されます。</span><button class="btn" id="tSubmit" onclick="sendTransport()">交通費を申請</button></div>
+    <div class="bar"><span class="hint">領収書は「月／交通費／あなたの名前」フォルダに自動で保存されます。「本人立替」の分は全額あなた（支払った人）に給与と一緒に精算されます。</span><button class="btn" id="tSubmit" onclick="sendTransport()">交通費を申請</button></div>
     <div id="tMsg"></div>
   </div>
 
@@ -221,7 +221,7 @@
   </div>
 
   <div id="bgToasts" style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:1000;display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto;pointer-events:none"></div>
-  <div id="verFoot" style="text-align:center;color:var(--muted);font-size:12px;margin:28px 0 10px">🍍 パイナップル <span id="verApp">v1.45</span><span id="verWarn"></span></div>
+  <div id="verFoot" style="text-align:center;color:var(--muted);font-size:12px;margin:28px 0 10px">🍍 パイナップル <span id="verApp">v1.46</span><span id="verWarn"></span></div>
 
 <script>
 /* ---------- パイナップル：ログインと、スプレッドシート（Apps Script）との通信 ---------- */
