@@ -221,7 +221,7 @@
   </div>
 
   <div id="bgToasts" style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:1000;display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto;pointer-events:none"></div>
-  <div id="verFoot" style="text-align:center;color:var(--muted);font-size:12px;margin:28px 0 10px">🍍 パイナップル <span id="verApp">v1.44</span><span id="verWarn"></span></div>
+  <div id="verFoot" style="text-align:center;color:var(--muted);font-size:12px;margin:28px 0 10px">🍍 パイナップル <span id="verApp">v1.45</span><span id="verWarn"></span></div>
 
 <script>
 /* ---------- パイナップル：ログインと、スプレッドシート（Apps Script）との通信 ---------- */
@@ -739,8 +739,9 @@ function addExp(v) {
     <div class="ttl2"></div>
     ${monthField('eDate', v.date || (prev ? prev.querySelector('.eDate').value : ''))}
     <div class="row eMain"><label>${esc(FC('expense', 'amount').label)}</label><input type="number" class="eAmt yen" inputmode="numeric" min="1" oninput="expSum()" value="${v.amount || ''}"></div>
-    <div class="row eMain"><label>${esc(FC('expense', 'pj').label)}</label><select class="ePj">${pjOpts(INIT.pjs.filter(p => p !== 'DL全体'), '選択')}</select></div>
-    <div class="row eMain"><label>${esc(FC('expense', 'budget').label)}</label><div><select class="eBud"></select><span class="hint eBudNote"></span></div></div>
+    <div class="row eMain"><label>${esc(FC('expense', 'pj').label)}</label><select class="ePj">${pjOpts([...new Set(INIT.pjs.filter(p => p !== 'DL全体').concat(['代理短期交通費送金']))], '選択')}</select></div>
+    <div class="eProxy" style="display:none"><div class="row"><label>短期交通費の名前</label><input class="eProxyName"></div><div class="row"><label>参加日程</label><input class="eProxySchedule"></div></div>
+    <div class="row eMain eBudgetRow"><label>${esc(FC('expense', 'budget').label)}</label><div><select class="eBud"></select><span class="hint eBudNote"></span></div></div>
     <div class="row ePartsRow" style="${v.id ? 'display:none' : ''}"><label class="opt">内訳</label><div>
       <div class="hint">1枚の領収書に、予算元（PJ）が違うものや、経費にできないものがまざっているときだけ使います。経費にできない分は入れないでください。</div>
       <div class="eParts"></div><button class="mini ePartBtn" type="button" onclick="addExpPart(this.closest('.ecard'))">＋ 内訳に分ける</button>
@@ -748,20 +749,22 @@ function addExp(v) {
       <div class="hint ePartSum"></div></div></div>
     <div class="row"><label class="${ADM() ? 'opt' : ''}">${esc(FC('expense', 'settle').label)}</label><div><select class="eSettle">${opts(INIT.settles, ADM() ? '（空なら本人立替）' : '選択')}</select>
       <select class="eStaff" style="display:none;margin-top:4px">${opts(INIT.staff || [], '払った社員を選ぶ')}</select><div class="hint eSetInfo"></div></div></div>
-    <div class="row" style="${SHOW('expense', 'file') || ADM() ? '' : 'display:none'}"><label class="${!REQ('expense', 'file') ? 'opt' : ''}">${esc(FC('expense', 'file').label)}<span class="eFileNote"></span></label><input type="file" class="eFile" accept="image/*,application/pdf"></div>
-    <div class="row" style="${SHOW('expense', 'rcpt') ? '' : 'display:none'}">${LBL('expense', 'rcpt')}<div><input type="file" class="eRcpt" accept="image/*,application/pdf">
+    <div class="row eFileRow" style="${SHOW('expense', 'file') || ADM() ? '' : 'display:none'}"><label class="${!REQ('expense', 'file') ? 'opt' : ''}">${esc(FC('expense', 'file').label)}<span class="eFileNote"></span></label><input type="file" class="eFile" accept="image/*,application/pdf"></div>
+    <div class="row eRcptRow" style="${SHOW('expense', 'rcpt') ? '' : 'display:none'}">${LBL('expense', 'rcpt')}<div><input type="file" class="eRcpt" accept="image/*,application/pdf">
       <label style="margin-top:4px"><input type="checkbox" class="eSame" style="width:auto"> 領収書とレシートは同じ紙</label><span class="hint eRcptNote"></span></div></div>
-    <div class="row" style="${SHOW('expense', 'note') ? '' : 'display:none'}">${LBL('expense', 'note')}<input class="eNote" placeholder="${PH('expense', 'note')}" value="${esc(v.note || '')}"></div>
+    <div class="row eNoteRow" style="${SHOW('expense', 'note') ? '' : 'display:none'}">${LBL('expense', 'note')}<input class="eNote" placeholder="${PH('expense', 'note')}" value="${esc(v.note || '')}"></div>
     ${extrasHtml('expense')}`;
   $('eCards').appendChild(d);
   const q = c => d.querySelector(c);
-  q('.ePj').onchange = () => setBudgetOpts(d);
+  q('.ePj').onchange = () => { setBudgetOpts(d); toggleProxyExpense(d); };
   q('.eSettle').onchange = () => onSettle(d);
   q('.eSame').onchange = () => { q('.eRcpt').disabled = q('.eSame').checked; };
   const pick = (sel, val) => { if (val) q(sel).value = val; };
   pick('.ePj', v.pj || (prev ? prev.querySelector('.ePj').value : (me ? me.pj : '')));
   setBudgetOpts(d, v.budget || (prev && !v.pj ? prev.querySelector('.eBud').value : ''));
+  if (v.pj === '代理短期交通費送金') { try { const m=String(v.note||'').match(/^代理送金情報:(\{.*\})(?: \/ |（|$)/); const x=m?JSON.parse(m[1]):{}; q('.eProxyName').value=x.name||'';q('.eProxySchedule').value=x.schedule||''; } catch(e) {} }
   if (v.settle) setSettle(d, v.settle); else if (prev) { q('.eSettle').value = prev.querySelector('.eSettle').value; q('.eStaff').value = prev.querySelector('.eStaff').value; onSettle(d); }
+  toggleProxyExpense(d);
   if (v.id) {
     q('.eSame').checked = !!v.samePaper; q('.eRcpt').disabled = !!v.samePaper;
     q('.eFileNote').textContent = v.url ? '（変更するときだけ選択）' : ''; q('.eRcptNote').textContent = v.receipt && !v.samePaper ? '（変更するときだけ選択）' : '';
@@ -831,6 +834,18 @@ function setBudgetOpts(d, keep) {
   if (list.includes(cur)) sel.value = cur; else if (!own.length && pj) sel.value = OUTB;
   d.querySelector('.eBudNote').textContent = pj && !own.length ? 'このPJ・企画には予算がないので「予算外」で申請します。' : '';
 }
+function toggleProxyExpense(d) {
+  const proxy=d.querySelector('.ePj').value==='代理短期交通費送金';
+  d.querySelector('.eProxy').style.display=proxy?'':'none';
+  d.querySelector('.ePartsRow').style.display=(proxy || expEdit)?'none':'';
+  d.querySelector('.eFileRow').style.display=proxy?'none':(SHOW('expense','file')||ADM()?'':'none');
+  d.querySelector('.eRcptRow').style.display=proxy?'none':(SHOW('expense','rcpt')?'':'none');
+  d.querySelector('.eBudgetRow').style.display=proxy?'none':'';
+  d.querySelector('.eNoteRow').style.display=proxy?'none':(SHOW('expense','note')?'':'none');
+  d.querySelector('.eAmt').previousElementSibling.textContent=proxy?'送金金額':FC('expense','amount').label;
+  d.querySelector('.eSettle').disabled=proxy;
+  if(proxy){d.querySelector('.eSettle').value='本人立替';onSettle(d);}
+}
 function settleValue(d) { const v = d.querySelector('.eSettle').value; if (v !== '社員立替') return v; const s = d.querySelector('.eStaff').value; return s ? `社員立替（${s}）` : ''; }
 function setSettle(d, v) { v = String(v || ''); const m = v.match(/^社員立替（(.+)）$/); d.querySelector('.eSettle').value = m ? '社員立替' : (/^本人立替/.test(v) ? '本人立替' : v); d.querySelector('.eStaff').value = m ? m[1] : ''; onSettle(d); }
 function payText(v, staff) {
@@ -860,6 +875,8 @@ async function sendExpense() {
       settle: settleValue(d), note: q('.eNote').value.trim(), samePaper: q('.eSame').checked, extra: readExtras(d, errs, t),
       parts: expEdit ? [] : [...d.querySelectorAll('.ePart')].map(r => ({ amount: r.querySelector('.eAmt').value, pj: r.querySelector('.ePj').value, budget: r.querySelector('.eBud').value })),
       receiptTotal: expEdit ? '' : (d.querySelector('.eRcptTotal') || {}).value || '' };
+    const proxy=p.pj==='代理短期交通費送金';
+    if(proxy){p.proxy={name:q('.eProxyName').value.trim(),schedule:q('.eProxySchedule').value.trim()};p.settle='本人立替';if(!p.proxy.name||!p.proxy.schedule)errs.push(t+'短期交通費の名前・参加日程を入力してください');}
     if (p.parts.length) { const f = p.parts.shift(); p.amount = f.amount; p.pj = f.pj; p.budget = f.budget; }   // 内訳1が本体、内訳2からを parts に
     p.parts.forEach((x, k) => { if (!(Number(x.amount) > 0) || !x.pj || !x.budget) errs.push(t + `内訳${k + 2}：金額・PJ・予算元を入れてください`); else if (/レンタカー|ガソリン/.test(x.budget)) errs.push(t + `内訳${k + 2}：レンタカー・ガソリンは「🚃 交通費」で申請してください`); });
     if (p.parts.length && Number(p.receiptTotal) > 0 && Number(p.receiptTotal) < [p.amount].concat(p.parts.map(x => x.amount)).reduce((a, b) => a + (Number(b) || 0), 0)) errs.push(t + '内訳の合計が領収書の合計金額より多くなっています');
@@ -868,9 +885,9 @@ async function sendExpense() {
       : [['date', '申請月'], ['amount', '金額'], ['pj', 'PJ・企画'], ['budget', '予算元'], ['settle', '精算方法（社員立替は社員も）']];
     const miss = need.filter(([k]) => !p[k]).map(([, n]) => n);
     const hasFile = q('.eFile').files[0] || (expEdit && expEdit.url);
-    if (!hasFile && REQ('expense', 'file')) miss.push('領収書');
-    if (REQ('expense', 'rcpt') && !p.samePaper && !q('.eRcpt').files[0] && !(expEdit && expEdit.receipt)) miss.push('レシート（領収書と同じ紙ならチェック）');
-    if (REQ('expense', 'note') && !p.note) miss.push(FC('expense', 'note').label);
+    if (!proxy && !hasFile && REQ('expense', 'file')) miss.push('領収書');
+    if (!proxy && REQ('expense', 'rcpt') && !p.samePaper && !q('.eRcpt').files[0] && !(expEdit && expEdit.receipt)) miss.push('レシート（領収書と同じ紙ならチェック）');
+    if (!proxy && REQ('expense', 'note') && !p.note) miss.push(FC('expense', 'note').label);
     if (miss.length) errs.push(t + '未入力：' + miss.join('、'));
     else if (!inMonth_(p.date)) errs.push(t + MONTH_NG());
     if (/レンタカー|ガソリン/.test(p.budget)) errs.push(t + 'レンタカー・ガソリンは（現地での分も）「🚃 交通費」で申請してください');
@@ -879,7 +896,7 @@ async function sendExpense() {
   });
   if (errs.length) return msg('eMsg', 'ng', errs.join('\n'));
   $('eSubmit').disabled = true; msg('eMsg', 'warn', 'アップロード中…');
-  try { for (const p of list) { p.file = await readFileEl(p._d.querySelector('.eFile')); p.receipt = p.samePaper ? null : await readFileEl(p._d.querySelector('.eRcpt')); delete p._d; } }
+  try { for (const p of list) { p.file = p.proxy ? null : await readFileEl(p._d.querySelector('.eFile')); p.receipt = p.proxy || p.samePaper ? null : await readFileEl(p._d.querySelector('.eRcpt')); delete p._d; } }
   catch (e) { $('eSubmit').disabled = false; return msg('eMsg', 'ng', e.message); }
   const fail = e => { $('eSubmit').disabled = false; msg('eMsg', 'ng', 'エラー：' + e.message); };
   if (expEdit) {
