@@ -1,1 +1,1414 @@
-<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>システムメンテナンス中｜パイナップル</title><style>body{margin:0;padding:24px;background:#fffbea;color:#223245;font:16px/1.7 system-ui,sans-serif}main{max-width:34rem;margin:14vh auto;padding:24px;background:white;border:1px solid #e7dca7;border-radius:16px}h1{font-size:1.5rem}</style><main><h1>🍍 システムメンテナンス中</h1><p>経理システムの更新のため、現在は申請を受け付けていません。受付再開後に、このページを開き直してください。</p></main></html>
+<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#2f6b2a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="パイナップル">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>パイナップル</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+  :root { --ink:#1f2937; --muted:#6b7280; --line:#d1d5db; --brand:#1f3a5f; --ok:#15803d; --warn:#b45309; --ng:#b91c1c; --bg:#f8fafc; }
+  * { box-sizing:border-box; }
+  body { font-family:"Hiragino Sans","Noto Sans JP",sans-serif; color:var(--ink); margin:0; padding:12px; background:#fff; font-size:14px; }
+  h2 { font-size:15px; margin:14px 0 6px; color:var(--brand); }
+  label { display:block; font-size:12px; color:var(--muted); margin-bottom:3px; }
+  input, select, textarea { width:100%; padding:8px; border:1px solid var(--line); border-radius:6px; font-size:14px; font-family:inherit; }
+  textarea { resize:vertical; min-height:54px; }
+  .grid2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .card { border:1px solid var(--line); border-radius:8px; padding:10px; margin-bottom:10px; background:var(--bg); position:relative; }
+  .card .row { display:grid; grid-template-columns:110px 1fr; gap:8px; margin-bottom:6px; }
+  .del { position:absolute; top:6px; right:8px; border:none; background:none; color:var(--ng); cursor:pointer; font-size:13px; }
+  .btn { padding:9px 16px; border-radius:6px; border:1px solid var(--brand); background:var(--brand); color:#fff; cursor:pointer; font-size:14px; }
+  .btn.sub { background:#fff; color:var(--brand); }
+  .btn:disabled { opacity:.5; cursor:default; }
+  .bar { display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap; }
+  .total { font-weight:bold; }
+  .hint { font-size:12px; color:var(--muted); }
+  .msg { margin-top:10px; padding:10px; border-radius:6px; font-size:13px; white-space:pre-wrap; }
+  .msg.ok { background:#dcfce7; } .msg.ng { background:#fee2e2; } .msg.warn { background:#fef3c7; }
+  .chips button { border:1px solid var(--line); background:#fff; border-radius:12px; padding:2px 8px; margin:2px 2px 0 0; cursor:pointer; font-size:12px; }
+  @media (max-width:560px){ .grid2 { grid-template-columns:1fr; } .card .row { grid-template-columns:1fr; } }
+</style>
+
+<style>
+  /* パイナップル：スマホで押しやすく */
+  html:root { --brand:#2f6b2a; --accent:#f5b700; }
+  body { padding:0 12px calc(16px + env(safe-area-inset-bottom)); font-size:15px; background:#fff; }
+  input, select, textarea { font-size:16px; padding:10px; }
+  .btn { padding:12px 18px; font-size:16px; border-radius:10px; }
+  .appbar { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:calc(10px + env(safe-area-inset-top)) 0 8px; }
+  .appbar .ttl { font-size:18px; font-weight:bold; color:var(--brand); }
+  .appbar .me { font-size:13px; color:var(--muted); text-align:right; }
+  .appbar .me button { border:none; background:none; color:var(--muted); text-decoration:underline; font-size:12px; padding:0; cursor:pointer; }
+  .tabs { flex-wrap:nowrap !important; overflow-x:auto; -webkit-overflow-scrolling:touch; position:sticky; top:0; background:#fff; z-index:5; scrollbar-width:none; }
+  .tabs::-webkit-scrollbar { display:none; }
+  .tabs button { white-space:nowrap; flex:0 0 auto; padding:10px 12px !important; }
+  #login { position:fixed; inset:0; background:linear-gradient(#fffbea, #fff); z-index:100; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:24px; text-align:center; }
+  #login img { width:96px; height:96px; border-radius:22px; box-shadow:0 4px 14px rgba(0,0,0,.12); }
+  #login h1 { font-size:24px; margin:14px 0 4px; color:var(--brand); }
+  #login p { color:var(--muted); font-size:13px; margin:0 0 18px; }
+  #login input { max-width:220px; text-align:center; font-size:24px; letter-spacing:6px; }
+  #login .btn { margin-top:12px; width:220px; }
+</style>
+
+<style>
+  /* 金額の欄：上下の矢印（1円ずつ増減）を出さない */
+  .yen::-webkit-outer-spin-button, .yen::-webkit-inner-spin-button { -webkit-appearance:none; margin:0; }
+  .yen { -moz-appearance:textfield; appearance:textfield; }
+  .tabs { display:flex; gap:4px; border-bottom:2px solid var(--brand); margin-bottom:12px; flex-wrap:wrap; }
+  .tabs button { border:1px solid var(--line); border-bottom:none; background:#f1f5f9; padding:8px 14px; border-radius:6px 6px 0 0; cursor:pointer; font-size:14px; }
+  .tabs button.on { background:var(--brand); color:#fff; border-color:var(--brand); }
+  .who { display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap; }
+  .who strong { font-size:16px; }
+  .admbar { background:#fef3c7; border:1px solid #f59e0b; border-radius:8px; padding:8px 10px; margin-bottom:10px; display:none; }
+  .admbar select { width:auto; min-width:200px; }
+  .pane { display:none; } .pane.on { display:block; }
+  .edit-banner { background:#fef3c7; border:1px solid #f59e0b; padding:8px 10px; border-radius:6px; margin-bottom:10px; display:none; }
+  table.list { width:100%; border-collapse:collapse; font-size:13px; }
+  table.list th, table.list td { border-bottom:1px solid var(--line); padding:6px 4px; text-align:left; vertical-align:top; }
+  table.list th { background:#f1f5f9; position:sticky; top:0; }
+  table.list td.num { text-align:right; white-space:nowrap; }
+  .mini { padding:3px 8px; font-size:12px; border-radius:4px; border:1px solid var(--line); background:#fff; cursor:pointer; margin:1px; }
+  .mini.del { color:var(--ng); border-color:#fca5a5; position:static; }
+  .mini.del.sure { background:var(--ng); color:#fff; }
+  .badge { font-size:11px; padding:1px 6px; border-radius:8px; background:#e5e7eb; white-space:nowrap; }
+  .badge.要確認 { background:#fee2e2; } .badge.未確認 { background:#fef3c7; } .badge.確認済, .badge.領収書確認済, .badge.精算済 { background:#dcfce7; }
+  .filter { display:flex; gap:8px; align-items:center; margin:6px 0 10px; flex-wrap:wrap; }
+  .filter select { width:auto; }
+  .dayb { border:2px solid #c7d2fe; border-radius:10px; padding:10px; margin-bottom:12px; background:#f8faff; position:relative; }
+  .dayb > .dhead { display:flex; gap:8px; align-items:end; margin-bottom:8px; flex-wrap:wrap; }
+  .dayb > .dhead .dt { max-width:200px; }
+  .ttl2 { font-weight:bold; color:var(--brand); margin-bottom:6px; }
+  .opt::after { content:"（任意）"; color:var(--muted); font-size:11px; }
+  .xq { margin-top:6px; }
+  .ym { display:none; }
+  body.adm .ym { display:block; }
+</style></head>
+<body data-page="work" data-member="" data-lock="1">
+  <div id="login" style="display:none">
+    <img src="icon-192.png" alt="">
+    <h1>パイナップル</h1>
+    <p>DOBOLAND メンバー専用の申請アプリです。<br>管理者から届いた6けたのPINを入れてください。</p>
+    <form onsubmit="event.preventDefault(); pineLogin()">
+      <input id="pin" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="\d{6}" placeholder="••••••">
+      <br><button class="btn" id="loginBtn" type="submit">ログイン</button>
+    </form>
+    <div id="loginMsg" style="width:220px"></div>
+  </div>
+
+  <div class="who" style="display:none">
+    <label style="margin:0">メンバー</label>
+    <select id="member" style="width:auto" onchange="onMember()"></select>
+    <strong id="memberFixed" style="display:none"></strong>
+  </div>
+    <div class="appbar">
+    <span class="ttl">🍍 パイナップル</span>
+    <span class="me"><span id="meName"></span><br><button type="button" onclick="pineLogout()">ログアウト</button></span>
+  </div>
+
+  <div class="tabs">
+    <button data-p="work" onclick="go('work')">🕒 稼働時間</button>
+    <button data-p="allowance" onclick="go('allowance')">手当</button>
+    <button data-p="group" onclick="go('group')" id="groupTab" style="display:none">👥 定例（リーダー）</button>
+    <button data-p="transport" onclick="go('transport')">🚃 交通費</button>
+    <button data-p="expense" onclick="go('expense')">💴 経費</button>
+    <button data-p="history" onclick="go('history')">✏️ 修正</button>
+  </div>
+  <div class="admbar" id="admBar">
+    🔑 <b>管理者モード</b>：選んだメンバーの代わりに申請・修正します（月の制限なし・最低限の項目だけでOK）<br>
+    <label style="display:inline;margin-right:6px">代理で入力するメンバー</label><select id="admMember" onchange="onAdmMember()"></select>
+    <div style="margin-top:6px"><a href="../intern/" target="_blank" rel="noopener">🎓 インターン交通費を代理で申請する（別の画面が開きます）</a></div>
+  </div>
+
+  <!-- リーダーのまとめ申請 -->
+  <div class="pane" id="p-group">
+    <p class="hint" id="grpHint">各定例は、その定例のリーダーが参加者全員の分をまとめて申請します。細かいMTGは「稼働時間」から各自で申請してください。</p>
+    <div class="grid2">
+      <div><label>定例</label><select id="grpCat" onchange="renderGroupMembers()"></select></div>
+      <div><label>日付</label><input type="date" id="grpDate"></div>
+    </div>
+    <div style="margin-top:10px" data-f="group.content"><label></label><textarea id="grpContent"></textarea></div>
+    <div class="grid2" style="margin-top:10px">
+      <div data-f="group.url"><label></label><input type="url" id="grpUrl"></div>
+      <div><label>全員の時間（分）</label><div style="display:flex;gap:6px"><input type="number" id="grpMin" min="5" step="5" placeholder="例：60" style="flex:1"><button class="btn sub" type="button" onclick="grpApplyAll()">全員に入れる</button></div></div>
+    </div>
+    <div id="grpExtra"></div>
+    <h2>参加者とネクストアクション</h2>
+    <p class="hint">参加した人にチェックを入れ、時間を入れてください。途中参加・途中退出の人は時間を変えます。</p>
+    <div id="grpMembers"></div>
+    <div class="bar"><span style="display:flex;gap:6px;flex-wrap:wrap"><select id="grpAddSel" style="width:auto"></select><button class="btn sub" type="button" onclick="grpAddMember()">＋ 参加者を追加</button></span><span class="total" id="grpTotal"></span></div>
+    <p class="hint">ほかの定例のメンバーや、ふだんは参加しない人が来たときは「＋ 参加者を追加」で足してください。</p>
+    <div class="edit-banner" id="grpEdit">✏️ まとめ申請を修正中です（保存すると、前の分は参加者全員の給与タブから消えて、この内容で入れ直します）。<button class="mini" onclick="cancelGroupEdit()">修正をやめる</button></div>
+    <div class="bar"><span></span><button class="btn" id="grpSubmit" onclick="sendGroup()">まとめて申請</button></div>
+    <div id="grpMsg"></div>
+    <p class="hint">まとめて申請した定例を直すときは、上の「修正」タブで表示を「定例（リーダーのまとめ申請）」にしてください。</p>
+  </div>
+
+  <!-- 交通費 -->
+  <div class="pane" id="p-transport">
+    <div class="edit-banner" id="tEdit">✏️ 交通費を修正中です。<button class="mini" onclick="cancelTransEdit()">修正をやめる</button></div>
+    <p class="hint">交通費は「現地に来るため」の移動費です。車で来た場合はガソリン・ETCを選びます。<b>現地でのレンタカー・ガソリン代もここ（交通費）で申請</b>してください（交通手段で「レンタカー」「ガソリン」を選ぶ）。<b>何件でもまとめて申請できます</b>（1件ずつ入力）。</p>
+    <div id="tCards"></div>
+    <div class="bar"><button class="btn sub" type="button" id="tAdd" onclick="addTrans()">＋ 交通費を追加</button><span class="total" id="tTotal"></span></div>
+    <div class="bar"><span class="hint">「本人立替」の分は全額あなた（支払った人）に給与と一緒に精算されます。</span><button class="btn" id="tSubmit" onclick="sendTransport()">交通費を申請</button></div>
+    <div id="tMsg"></div>
+  </div>
+
+  <div class="pane" id="p-allowance">
+    <div id="allowanceCards"></div>
+    <button class="btn sub" type="button" onclick="addCalendarAllowance()">＋ 手当を追加</button>
+    <button class="btn" type="button" id="allowanceSubmit" onclick="sendCalendarAllowance()">手当を申請</button>
+    <div id="allowanceMsg"></div>
+  </div>
+  <!-- 旧現地活動費（旧申請の修正から開く） -->
+  <div class="pane" id="p-genba">
+    <div class="edit-banner" id="gEdit">✏️ 現地活動費を修正中です（1日分）。<button class="mini" onclick="cancelAllowEdit('genba')">修正をやめる</button></div>
+    <p class="hint"><span id="genbaPrice">現地で活動した日は1日3,000円です。</span>何日分でもまとめて申請できます。</p>
+    <div class="row"><label>地域</label><select id="gRegion" onchange="genbaPrice();genbaSum()"><option>千葉</option><option>和歌山</option></select></div>
+    <div id="gDays"></div>
+    <div class="bar"><button class="btn sub" type="button" id="gAdd" onclick="addGenbaDay()">＋ 日を追加（次の日）</button><span class="total" id="gTotal"></span></div>
+    <div class="bar"><span></span><button class="btn" id="gSubmit" onclick="sendAllowance('genba')">現地活動費を申請</button></div>
+    <div id="gMsg"></div>
+  </div>
+
+  <!-- SNS投稿 -->
+  <div class="pane" id="p-sns">
+    <div class="edit-banner" id="sEdit">✏️ SNS投稿を修正中です。<button class="mini" onclick="cancelAllowEdit('sns')">修正をやめる</button></div>
+    <p class="hint" id="snsHint">投稿ごとに1枚入力してください。</p>
+    <div id="posts"></div>
+    <button class="btn sub" id="sAdd" onclick="addPost()">＋ 投稿を追加</button>
+    <div class="bar"><span class="total" id="sTotal"></span><button class="btn" id="sSubmit" onclick="sendAllowance('sns')">SNS投稿を申請</button></div>
+    <div id="sMsg"></div>
+  </div>
+
+  <!-- 稼働時間 -->
+  <div class="pane" id="p-work">
+    <div class="edit-banner" id="aEdit">✏️ 活動を修正中です。<button class="mini" onclick="cancelActEdit()">修正をやめる</button></div>
+    <p class="hint">活動日ごとに、その日の活動を何件でも入れられます。<b>「＋ 活動日を追加」で別の日もまとめて申請</b>できます（1日1行を超えると給与タブの行が自動で増えます）。</p>
+    <div id="days"></div>
+    <button class="btn sub" id="addDayBtn" onclick="addDay()">＋ 活動日を追加</button>
+    <div class="bar"><span class="total" id="total">合計 0分（0時間）</span><button class="btn" id="aSubmit" onclick="sendActivity()">給与タブへ反映</button></div>
+    <div id="aMsg"></div>
+  </div>
+
+  <!-- 経費 -->
+  <div class="pane" id="p-expense">
+    <div id="perm" class="hint" style="margin-top:8px"></div>
+    <div id="eForm" hidden>
+    <div class="edit-banner" id="eEdit">✏️ 経費を修正中です。<button class="mini" onclick="cancelExpEdit()">修正をやめる</button></div>
+    <p class="hint"><b>何件でもまとめて申請できます</b>（1件ずつ入力）。<b>あなたに振り込まれるのは「本人立替」のときだけ</b>です。<b>レンタカー・ガソリンは（現地での分も）「🚃 交通費」で申請</b>してください。</p>
+    <div id="eCards"></div>
+    <div class="bar"><button class="btn sub" type="button" id="eAdd" onclick="addExp()">＋ 経費を追加</button><span class="total" id="eTotal"></span></div>
+    <div class="bar"><span></span><button class="btn" id="eSubmit" onclick="sendExpense()">経費台帳へ登録</button></div>
+    </div>
+    <div id="eMsg"></div>
+  </div>
+
+  <!-- 履歴 -->
+  <div class="pane" id="p-history">
+    <div class="filter">
+      <label style="margin:0">表示</label>
+      <select id="hKind" onchange="renderHistory()"><option value="all">すべての区分</option><option value="activity">稼働時間</option><option value="genba">現地活動費</option><option value="sns">SNS投稿</option><option value="transport">交通費</option><option value="expense">経費</option><option value="group" id="hKindGroup">定例（リーダーのまとめ申請）</option></select>
+      <label style="margin:0">月</label>
+      <select id="hMonth" onchange="renderHistory()"><option value="">すべて</option></select>
+      <button class="mini" onclick="loadHistory()">再読み込み</button>
+      <button class="mini del" id="bulkDel" style="display:none" onclick="bulkDelete(this)">選んだ記録をまとめて削除</button>
+    </div>
+    <div id="hLead" class="hint" style="display:none;margin:6px 0;padding:8px 10px;border:1px solid #f1c232;border-radius:8px;background:#fff8e1"></div>
+    <div id="hMsg"></div>
+    <div id="hList" style="overflow-x:auto"></div>
+  </div>
+
+  <div id="bgToasts" style="position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom, 0px));z-index:1000;display:flex;flex-direction:column;gap:6px;max-width:560px;margin:0 auto;pointer-events:none"></div>
+  <div id="verFoot" style="text-align:center;color:var(--muted);font-size:12px;margin:28px 0 10px">🍍 パイナップル <span id="verApp">v1.47</span><span id="verWarn"></span></div>
+
+<script>
+/* ---------- パイナップル：ログインと、スプレッドシート（Apps Script）との通信 ---------- */
+const PINE_API = 'https://script.google.com/macros/s/AKfycbwgDYCaeTYSSm5ozOPx-EK_5JuKouHXV1BlTihzQcA9dxEnI6AVZTv3668xHtgGQ9skCg/exec';
+const PINE_KEY = 'pineapple_auth';
+let PINE_AUTH = null, pineReady;
+let PINE_AS = '';   // 管理者が代理で入力するメンバー
+const pineAuthed = new Promise(r => { pineReady = r; });
+
+function pineStart(auth) {
+  PINE_AUTH = auth;
+  document.body.dataset.member = auth.name;
+  document.getElementById('meName').textContent = (auth.admin ? '🔑管理者 ' : '') + auth.name;
+  if (auth.admin) document.body.dataset.member = '';
+  document.getElementById('login').style.display = 'none';
+  pineReady();
+}
+function pineShowLogin() { document.getElementById('login').style.display = 'flex'; setTimeout(() => document.getElementById('pin').focus(), 50); }
+function pineLogout() {
+  try { localStorage.removeItem(PINE_KEY); localStorage.removeItem('pineapple_init'); } catch (e) { /* 保存できない端末 */ }
+  location.reload();
+}
+async function pinePost(body) {
+  const r = await fetch(PINE_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  if (!r.ok) throw new Error('通信エラー（' + r.status + '）');
+  return r.json();
+}
+async function pineLogin() {
+  const pin = document.getElementById('pin').value.trim(), btn = document.getElementById('loginBtn');
+  const show = t => { document.getElementById('loginMsg').innerHTML = t ? '<div class="msg ng">' + t + '</div>' : ''; };
+  if (!/^\d{6}$/.test(pin)) return show('6けたの数字を入れてください');
+  btn.disabled = true; show('');
+  try {
+    const j = await pinePost({ action: 'login', pin });
+    if (!j.ok) throw new Error(j.error);
+    try { localStorage.setItem(PINE_KEY, JSON.stringify(j.data)); } catch (e) { /* 保存できなくても今回は使える */ }
+    pineStart(j.data);
+  } catch (e) { show(e.message === 'Failed to fetch' ? '通信できませんでした。電波のよい所でもう一度' : e.message); }
+  btn.disabled = false;
+}
+async function pineCall(fn, args) {
+  await pineAuthed;
+  let j;
+  try { j = await pinePost({ fn, args, token: PINE_AUTH.token, as: PINE_AS }); }
+  catch (e) { throw new Error(e.message === 'Failed to fetch' ? '通信できませんでした。電波のよい所でもう一度送ってください' : e.message); }
+  if (!j.ok) {
+    if (j.relogin) { try { localStorage.removeItem(PINE_KEY); } catch (e) { /* なし */ } pineShowLogin(); }
+    throw new Error(j.error);
+  }
+  return j.data;
+}
+// 申請画面は google.script.run の書き方のまま動かす（中身は上の pineCall に置き換え）
+window.google = { script: { get run() {
+  let ok = () => {}, ng = () => {};
+  const p = new Proxy({}, { get(_, k) {
+    if (k === 'withSuccessHandler') return f => { ok = f; return p; };
+    if (k === 'withFailureHandler') return f => { ng = f; return p; };
+    return (...a) => { pineCall(k, a).then(ok, ng); };
+  } });
+  return p;
+} } };
+(function () {
+  let saved = null;
+  try { saved = JSON.parse(localStorage.getItem(PINE_KEY) || 'null'); } catch (e) { saved = null; }
+  if (saved && saved.token && saved.name) pineStart(saved); else pineShowLogin();
+})();
+
+</script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const opts = (list, ph) => (ph ? `<option value="">${ph}</option>` : '') + list.map(v => `<option>${esc(v)}</option>`).join('');
+/** PJ名は頭に記号を付けて表示（中身の値は記号なし） */
+const pjL = p => ((INIT && INIT.pjEmoji) || {})[p] ? INIT.pjEmoji[p] + p : p;
+const pjOpts = (list, ph) => (ph ? `<option value="">${ph}</option>` : '') + list.map(v => `<option value="${esc(v)}">${esc(pjL(v))}</option>`).join('');
+const pad = n => String(n).padStart(2, '0');
+function ymd(d) { return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; }
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0, 10); };
+const B = document.body.dataset;
+let INIT = null, HIST = null, actEdit = null, expEdit = null;
+const ADM = () => !!(INIT && INIT.admin);
+const FYM = [9, 10, 11, 12, 1, 2, 3, 4, 5, 6, 7, 8];
+const mon = d => (d ? Number(String(d).slice(5, 7)) + '月' : '');   // 申請月の表示（交通費・経費）
+const fyIdx = d => (Number(String(d).slice(5, 7)) + 3) % 12;
+const fyYm = m => `${m >= 9 ? INIT.fy : INIT.fy + 1}-${pad(m)}`;
+
+// 申請は「今月1日〜月末」の日付だけ（管理者の代理入力は年度内ならいつでも）
+function monthMin() { return ADM() ? `${INIT.fy}-09-01` : today().slice(0, 7) + '-01'; }
+function monthMax() { if (ADM()) return `${INIT.fy + 1}-08-31`; const d = new Date(today() + 'T00:00'); return ymd(new Date(d.getFullYear(), d.getMonth() + 1, 0)); }
+function inMonth_(d) { return !!d && d >= monthMin() && d <= monthMax(); }
+const MONTH_NG = () => ADM() ? '年度（9月〜8月）の日付にしてください' : `今月（${Number(today().slice(5, 7))}月1日〜月末）の日付だけ申請できます`;
+/* ---------- 申請を裏で送る（押したらすぐ次の入力へ。結果は画面の下に出る） ---------- */
+let INPUT_N = 0, BG_BUSY = 0;
+document.addEventListener('input', () => { INPUT_N++; }, true);
+document.addEventListener('change', () => { INPUT_N++; }, true);
+window.addEventListener('beforeunload', e => { if (BG_BUSY) { e.preventDefault(); e.returnValue = ''; } });
+function toast(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'msg ' + cls; d.style.cssText = 'margin:0;box-shadow:0 2px 8px rgba(0,0,0,.15);pointer-events:auto';
+  d.innerHTML = '<button type="button" class="mini" style="float:right;margin-left:6px">×</button><span></span>';
+  d.querySelector('button').onclick = () => d.remove();
+  d.querySelector('span').textContent = text;
+  $('bgToasts').appendChild(d);
+  return d;
+}
+function toastSet(d, text, cls, autoHide) { d.className = 'msg ' + cls; d.querySelector('span').textContent = text; if (autoHide) setTimeout(() => d.remove(), 8000); }
+/**
+ * o = { label, box: 入力カードの入れ物のid（なければ null）, reset: 空の入力に戻す, msgId, call: run => run.xxx(…),
+ *       done: 返事 => { ok, text, keep: [入力欄に戻すカード] }, after: 戻したあとの集計, restore: 入れ物がない画面で失敗したとき戻す }
+ * 入れ物のカードを預かってすぐ空の入力に戻し、反映できなかったカードだけ戻す（カードごと戻すので、選んだファイルも残る）
+ */
+function bgSend(o) {
+  const box = o.box ? $(o.box) : null, held = box ? [...box.children] : [];
+  held.forEach(c => c.remove());
+  o.reset();
+  const fresh = box ? [...box.children] : [], n0 = INPUT_N;
+  msg(o.msgId, 'ok', '受け付けました。反映は裏で続けます（結果は画面の下に出ます）。続けて入力・申請してOKです');
+  const t = toast(`⏳ ${o.label}を反映中…（終わるまでアプリは閉じないでください）`, 'warn');
+  BG_BUSY++;
+  const giveBack = list => {
+    if (!box || !list.length) return;
+    if (INPUT_N === n0) fresh.forEach(c => c.remove());   // まだ何も入力していなければ、空のカードは消してから戻す
+    list.slice().reverse().forEach(c => box.insertBefore(c, box.firstChild));
+    if (o.after) o.after();
+  };
+  o.call(google.script.run.withSuccessHandler(res => {
+    BG_BUSY--; HIST = null;
+    const r = o.done(res), back = (r.keep || []).filter(Boolean);
+    giveBack(back);
+    toastSet(t, (r.ok ? '✅ ' : '⚠️ ') + `${o.label}：${r.text}` + (back.length ? '\n反映できなかった分は入力欄に戻しました' : ''), r.ok ? 'ok' : 'warn', r.ok);
+    if (r.ok && INPUT_N === n0) msg(o.msgId);
+  }).withFailureHandler(e => {
+    BG_BUSY--;
+    if (box) giveBack(held); else if (o.restore) o.restore();
+    toastSet(t, `❌ ${o.label}：エラー ${e && e.message || e}\n入力欄に戻しました。直してもう一度申請してください`, 'ng', false);
+  }));
+}
+function msg(id, cls, text) { $(id).innerHTML = text ? `<div class="msg ${cls}">${esc(text)}</div>` : ''; }
+function member() { return ADM() ? $('admMember').value : $('member').value; }
+
+/* ---------- 申請画面の項目（設定_管理者用の⑤） ---------- */
+const FC = (s, k) => (((INIT && INIT.form && INIT.form.fields) || {})[s] || {})[k] || { label: k, hint: '', req: true, show: true };
+/** 必須か（管理者の代理入力は最低限だけ必須） */
+const REQ = (s, k) => !ADM() && FC(s, k).show !== false && FC(s, k).req;
+const SHOW = (s, k) => FC(s, k).show !== false;
+const LBL = (s, k, opt) => `<label class="${!FC(s, k).fixed && !REQ(s, k) ? 'opt' : ''}">${esc(FC(s, k).label)}</label>`;
+const PH = (s, k, def) => esc(FC(s, k).hint || def || '');
+/** data-f のついた欄に表示名・説明を入れ、非表示の欄を隠す */
+function applyForm() {
+  document.querySelectorAll('[data-f]').forEach(el => {
+    const [s, k] = el.dataset.f.split('.');
+    const lb = el.querySelector('label');
+    if (lb) { lb.textContent = FC(s, k).label; lb.className = !FC(s, k).fixed && !REQ(s, k) ? 'opt' : ''; }
+    const inp = el.querySelector('input:not([type=file]):not([type=checkbox]), textarea');
+    if (inp) inp.placeholder = FC(s, k).hint || '';
+    el.style.display = SHOW(s, k) ? '' : 'none';
+  });
+  $('grpExtra').innerHTML = extrasHtml('group');
+}
+/** 追加の質問（その画面の最後に出す） */
+function extrasHtml(s) {
+  return ((INIT.form && INIT.form.extras) || []).filter(x => x.screen === s).map(x => {
+    const req = !ADM() && x.req, lb = `<label class="${req ? '' : 'opt'}">${esc(x.label)}</label>`;
+    const at = `class="xqi" data-q="${esc(x.label)}" data-req="${req ? 1 : ''}" placeholder="${esc(x.hint || '')}"`;
+    const inp = x.type === '長い文章' ? `<textarea ${at}></textarea>` : x.type === 'プルダウン' ? `<select ${at}>${opts(x.options, '選択')}</select>`
+      : `<input ${at} type="${x.type === '数字' ? 'number' : x.type === '日付' ? 'date' : 'text'}">`;
+    return `<div class="xq">${lb}${inp}</div>`;
+  }).join('');
+}
+function readExtras(root, errs, tag) {
+  return [...root.querySelectorAll('.xqi')].map(e => {
+    const a = e.value.trim();
+    if (e.dataset.req && !a) errs.push(`${tag || ''}「${e.dataset.q}」を入れてください`);
+    return { q: e.dataset.q, a };
+  }).filter(x => x.a);
+}
+/** 月ごとの単価 */
+const genbaRegion = () => ($('gRegion') && $('gRegion').value) || '千葉';
+const genbaUnit = d => (((INIT.allow && INIT.allow.genbaRegions && INIT.allow.genbaRegions[genbaRegion()]) || (INIT.allow && INIT.allow.genba) || [])[fyIdx(d || today())]) || INIT.genbaUnit || 3000;
+/** 地域の初期値：和歌山PJのメンバーは和歌山、ほかは千葉 */
+function setGenbaRegion(v) { const me = INIT.members.find(m => m.name === member()); if ($('gRegion')) $('gRegion').value = v || (me && me.pj === '和歌山' ? '和歌山' : '千葉'); genbaPrice(); genbaSum(); }
+function genbaPrice() { if ($('genbaPrice')) $('genbaPrice').textContent = `${genbaRegion()}で活動した日は1日${Number(genbaUnit()).toLocaleString()}円です（地域・月によって変わります）。`; }
+const snsKinds = d => (INIT.allow && INIT.allow.sns ? INIT.allow.sns.map(k => ({ name: k.name, unit: k.units[fyIdx(d || today())] })) : (INIT.snsKinds || [])).filter(k => k.unit > 0);
+
+// 起動を速くする：前回の初期データがあればすぐ画面を出し、最新は裏で受け取る（入力を始めていたら次回の起動から反映）
+const INIT_KEY = 'pineapple_init';
+let TOUCHED = false;
+document.addEventListener('input', () => { TOUCHED = true; }, true);
+let cachedInit = null;
+try { cachedInit = JSON.parse(localStorage.getItem(INIT_KEY) || 'null'); } catch (e) { cachedInit = null; }
+if (!cachedInit) msg('aMsg', 'warn', '読み込み中…');
+(typeof pineAuthed !== 'undefined' ? pineAuthed : Promise.resolve()).then(() => {
+  if (cachedInit && !INIT && (!!cachedInit.admin === !!(typeof PINE_AUTH !== 'undefined' && PINE_AUTH && PINE_AUTH.admin))) applyInit(cachedInit);
+  google.script.run.withSuccessHandler(init => {
+    try { localStorage.setItem(INIT_KEY, JSON.stringify(init)); } catch (e) { /* 保存できない端末 */ }
+    if (!INIT || (!TOUCHED && JSON.stringify(init) !== JSON.stringify(INIT))) applyInit(init, true);
+    else if (init.version && !APPV_PH.test($('verApp').textContent) && init.version !== $('verApp').textContent) $('verWarn').innerHTML = `<br><span style="color:var(--ng)">新しい版（${esc(init.version)}）があります。</span><button class="mini" type="button" onclick="pineUpdate()">今すぐ更新</button>`;   // 入力中は画面を作り直さず、お知らせだけ
+  }).withFailureHandler(e => { if (!INIT) msg('aMsg', 'ng', '読み込みエラー：' + (e && e.message || e)); }).getFormInit();
+});
+
+const APPV_PH = new RegExp('%APP_' + 'VERSION%');   // 置き換え前の印（Apps Script の画面で開いたとき）。build.js に置き換えられないよう分けて書く
+function applyInit(init, fresh) {   // fresh＝サーバーから届いた最新（端末に保存していた分ではない）
+  INIT = init;
+  // 画面とサーバーの番号が違うとき（古い画面のまま）は知らせる
+  const appV = $('verApp').textContent;
+  if (APPV_PH.test(appV) && init.version) $('verApp').textContent = init.version;
+  const newer = init.version && !APPV_PH.test(appV) && init.version !== appV;
+  $('verWarn').innerHTML = newer ? `<br><span style="color:var(--ng)">新しい版（${esc(init.version)}）があります。</span><button class="mini" type="button" onclick="pineUpdate()">今すぐ更新</button>` : '';
+  if (newer && fresh && !TOUCHED) { let tried = false; try { tried = sessionStorage.getItem('pine_upd') === init.version; } catch (e) { /* なし */ } if (!tried) pineUpdate(init.version); }   // 自動で1回だけ更新（同じ版で何度も読み直さない） msg('aMsg'); msg('grpMsg'); $('grpSubmit').disabled = false;
+  document.body.classList.toggle('adm', ADM());
+  $('admBar').style.display = ADM() ? 'block' : 'none';
+  if (ADM()) {
+    const cur = $('admMember').value || (typeof PINE_AS !== 'undefined' ? PINE_AS : '');
+    $('admMember').innerHTML = '<option value="">メンバーを選ぶ</option>' + init.members.map(m => memberOption(m.name)).join('')
+      + (init.retired || []).map(n => `<option value="${esc(n)}">${esc(n)}（退職）</option>`).join('');
+    $('admMember').value = cur;
+    B.member = cur;
+  }
+  $('member').innerHTML = '<option value="">選択してください</option>' + init.members.map(m => memberOption(m.name)).join('');
+  if (B.member) $('member').value = B.member;
+  if (B.lock) { $('member').style.display = 'none'; $('memberFixed').style.display = ''; $('memberFixed').textContent = B.member; }
+  applyForm();
+  ['grpDate'].forEach(k => { $(k).min = monthMin(); $(k).max = monthMax(); $(k).value = today(); });
+  setGenbaRegion();
+  $('snsHint').textContent = 'SNS投稿は ' + snsKinds().map(k => `${k.name} 1件${Number(k.unit).toLocaleString()}円`).join('・') + ' です（今月の単価）。投稿ごとに1枚入力してください。';
+  ['days', 'posts', 'gDays', 'tCards', 'eCards'].forEach(k => { $(k).innerHTML = ''; });
+  addDay(); addPost(); addGenbaDay(); addTrans(); addExp();
+  const currentMonth = today().slice(0, 7);
+  $('hMonth').innerHTML = '<option value="">すべての月</option>' + FYM.map(m => {
+    const month = fyYm(m);
+    return `<option value="${month}"${month === currentMonth ? ' selected' : ''}>${m}月</option>`;
+  }).join('');
+  $('groupTab').style.display = '';
+  onMember(true);
+  go(document.querySelector('.tabs button.on') ? document.querySelector('.tabs button.on').dataset.p : (B.page === 'activity' ? 'work' : (B.page || 'work')));
+}
+/** 管理者：代理で入力するメンバーを選んだ */
+function onAdmMember() {
+  B.member = $('admMember').value;
+  if (typeof PINE_AS !== 'undefined') PINE_AS = B.member;
+  ['days', 'posts', 'gDays', 'tCards', 'eCards'].forEach(k => { $(k).innerHTML = ''; });
+  addDay(); addPost(); addGenbaDay(); addTrans(); addExp();
+  onMember();
+}
+function needMember(id) { if (member()) return false; msg(id, 'ng', ADM() ? '上の「代理で入力するメンバー」を選んでください' : 'メンバーを選択してください'); return true; }
+
+function go(p) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  document.querySelectorAll('.pane').forEach(el => el.classList.toggle('on', el.id === 'p-' + p));
+  if (p === 'history') loadHistory();
+  if (p === 'allowance' && !$('allowanceCards').children.length) addCalendarAllowance();
+}
+function addCalendarAllowance() {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.innerHTML = `<label>活動日<input type="date" class="allowDate" value="${today()}"></label>
+    <label>手当<select class="allowType">${opts(['食費手当','活動手当','フィード手当','リール手当','車手当'], '選択')}</select></label>
+    <label class="allowSiteRow" hidden>拠点<select class="allowSite">${opts(['千葉（大多喜）','和歌山','小飛島'], '選択')}</select></label>
+    <label class="allowContentRow" hidden>活動内容<textarea class="allowContent" maxlength="1000"></textarea></label>
+    <label class="allowOnSiteRow" hidden><input style="width:auto" type="checkbox" class="allowOnSite"> この日に現地で活動した</label>
+    <button class="mini" type="button" onclick="this.closest('.card').remove()">この明細を削除</button>`;
+  const q = s => card.querySelector(s);
+  q('.allowType').onchange = () => {
+    const type = q('.allowType').value, meal = type === '食費手当';
+    q('.allowSiteRow').hidden = !meal && type !== '活動手当';
+    q('.allowContentRow').hidden = !['活動手当','フィード手当','リール手当'].includes(type);
+    q('.allowOnSiteRow').hidden = !meal;
+    [...q('.allowSite').options].find(option => option.value === '和歌山').disabled = meal;
+    if (meal && q('.allowSite').value === '和歌山') q('.allowSite').value = '';
+  };
+  $('allowanceCards').appendChild(card);
+}
+function sendCalendarAllowance() {
+  if (needMember('allowanceMsg')) return;
+  const box = $('allowanceCards'), btn = $('allowanceSubmit');
+  const rows = [...box.children].map(card => {
+    const q = s => card.querySelector(s);
+    return { date: q('.allowDate').value, type: q('.allowType').value,
+      site: q('.allowSiteRow').hidden ? '' : q('.allowSite').value,
+      content: q('.allowContentRow').hidden ? '' : q('.allowContent').value.trim(), onSite: q('.allowOnSite').checked };
+  });
+  if (!rows.length || rows.some(r => !r.date || !r.type)) return msg('allowanceMsg','ng','活動日と手当を選んでください');
+  btn.disabled = true;
+  msg('allowanceMsg','warn','申請中…');
+  google.script.run.withSuccessHandler(r => {
+    btn.disabled = false; box.replaceChildren(); addCalendarAllowance();
+    msg('allowanceMsg','ok',`${r.count}件を記録しました`);
+  }).withFailureHandler(e => {btn.disabled = false; msg('allowanceMsg','ng',e.message);}).submitCalendarAllowance(rows);
+}
+/** 新しい版に更新：保存してある画面を消して読み直す（ネットから最新を取る） */
+function pineUpdate(v) {
+  const reload = () => { try { sessionStorage.setItem('pine_upd', v || INIT && INIT.version || '1'); } catch (e) { /* なし */ } location.reload(); };
+  const sw = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration().then(r => r && r.update()).catch(() => {}) : Promise.resolve();
+  sw.then(() => (window.caches ? caches.keys().then(ks => Promise.all(ks.map(k => caches.delete(k)))) : null)).then(reload, reload);
+}
+function onMember(first) {
+  HIST = null;
+  HISTORY_REQUEST++;
+  clearGroupHistory();
+  const m = INIT && INIT.members.find(x => x.name === member());
+  $('eForm').hidden = !canSubmitExpense();
+  $('perm').textContent = canSubmitExpense() ? '' : !member()
+    ? (ADM() ? '上の「代理で入力するメンバー」を選んでください' : 'メンバーを選択してください')
+    : '申請するメンバーを選んでください';
+  renderMeetings();
+  if (!first && $('p-history').classList.contains('on')) loadHistory();
+}
+
+function canSubmitExpense() {
+  const name = member();
+  return !!(name && (ADM() || (INIT && INIT.members.some(m => m.name === name))));
+}
+
+/* ---------- 日付の欄（管理者は「月」だけでもよい） ---------- */
+function dateField(cls, label, val) {
+  const ymOpts = FYM.map(m => `<option value="${fyYm(m)}"${val && val.slice(0, 7) === fyYm(m) ? ' selected' : ''}>${m >= 9 ? INIT.fy : INIT.fy + 1}年${m}月</option>`).join('');
+  return `<div class="row"><label>${label}</label><div>
+    <div class="ym"><select class="${cls}M"><option value="">月を選ぶ</option>${ymOpts}</select><span class="hint">日付が分からなければ月だけでOK</span></div>
+    <input type="date" class="${cls}" value="${val || today()}" min="${monthMin()}" max="${monthMax()}"></div></div>`;
+}
+/** 申請月の欄（交通費・経費）。値は「2026-10」の形。メンバーは今月だけ、管理者は年度の月から選ぶ */
+function monthField(cls, val) {
+  const cur = today().slice(0, 7), sel = String(val || '').slice(0, 7) || cur;
+  const list = ADM() ? FYM.map(fyYm) : [cur];
+  if (!list.includes(sel)) list.unshift(sel);   // 前の月の申請を修正するとき
+  const opt = ym => `<option value="${ym}"${ym === sel ? ' selected' : ''}>${Number(ym.slice(0, 4))}年${Number(ym.slice(5, 7))}月</option>`;
+  return `<div class="row"><label>申請月</label><div><select class="${cls}">${list.map(opt).join('')}</select>${ADM() ? '' : '<span class="hint">今月の分として申請します</span>'}</div></div>`;
+}
+/** → {date, monthOnly}。申請月の欄（select）は月の1日。管理者で日付が空なら月の1日 */
+function readDate(root, cls) {
+  const el = root.querySelector('.' + cls);
+  if (el && el.tagName === 'SELECT') return { date: el.value ? el.value + '-01' : '', monthOnly: true };
+  const d = el.value, mEl = root.querySelector('.' + cls + 'M');
+  if (ADM() && mEl && mEl.value && (!d || d.slice(0, 7) !== mEl.value)) return { date: mEl.value + '-01', monthOnly: true };
+  return { date: d, monthOnly: false };
+}
+
+/* ---------- 稼働時間（複数の活動日 × 複数の活動） ---------- */
+function addDay(date, item) {
+  const d = document.createElement('div');
+  d.className = 'dayb';
+  const n = document.querySelectorAll('#days .dayb').length;
+  if (!date) { const last = [...document.querySelectorAll('#days .dDate')].pop(); date = last && last.value ? nextDay(last.value) : today(); }
+  d.innerHTML = `<div class="dhead"><div class="dt"><label>活動日</label><input type="date" class="dDate" value="${date}" min="${monthMin()}" max="${monthMax()}"></div>
+    <button class="mini del" type="button" onclick="this.closest('.dayb').remove();sum()">この日を削除</button></div>
+    <div class="items"></div><button class="btn sub" type="button" onclick="addItem(this.closest('.dayb'))">＋ この日の活動を追加</button>`;
+  $('days').appendChild(d);
+  addItem(d, item);
+  sum();
+}
+function nextDay(s) { const d = new Date(s + 'T00:00'); d.setDate(d.getDate() + 1); const v = ymd(d); return v > monthMax() ? s : v; }
+function addItem(day, v) {
+  v = v || {};
+  const cats = ADM() ? [...new Set(INIT.categories.concat(INIT.groupCategories || []))] : INIT.categories;
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `
+    <button class="del" onclick="this.parentNode.remove();sum()">削除</button>
+    <div class="row"><label>時間（分）</label>
+      <div><input type="number" class="min" min="5" step="5" placeholder="例：60" oninput="sum()" value="${v.minutes || ''}">
+      <div class="chips">${[15,30,60,90,120,180].map(x=>`<button type="button" onclick="setMin(this,${x})">${x<60?x+'分':x/60+'時間'}</button>`).join('')}</div></div></div>
+    <div class="row"><label class="${ADM() ? 'opt' : ''}">活動区分</label><select class="cat">${opts(cats, ADM() ? '（なし）' : '選択')}</select></div>
+    <div class="row" style="${SHOW('work', 'content') ? '' : 'display:none'}">${LBL('work', 'content')}<textarea class="content" placeholder="${PH('work', 'content')}">${esc(v.content || '')}</textarea></div>
+    ${extrasHtml('work')}`;
+  if (v.url) d.dataset.originalUrl = v.url;
+  day.querySelector('.items').appendChild(d);
+  if (v.category) d.querySelector('.cat').value = v.category;
+  sum();
+}
+function setMin(b, v) { b.closest('.row').querySelector('.min').value = v; sum(); }
+function sum() {
+  const m = [...document.querySelectorAll('#days .min')].reduce((s, e) => s + (Number(e.value) || 0), 0);
+  const nd = document.querySelectorAll('#days .dayb').length;
+  $('total').textContent = `${nd}日・合計 ${m}分（${Math.round(m / 60 * 100) / 100}時間）`;
+}
+function readDays(errs) {
+  return [...document.querySelectorAll('#days .dayb')].map((day, di) => {
+    const date = day.querySelector('.dDate').value;
+    const items = [...day.querySelectorAll('.card')].map((c, n) => {
+      const it = { minutes: c.querySelector('.min').value, category: c.querySelector('.cat').value, content: c.querySelector('.content').value.trim(), url: c.dataset.originalUrl || '' };
+      it.extra = readExtras(c, errs, `${date || '日付なし'} 活動${n + 1}：`);
+      return it;
+    }).filter(i => i.minutes || i.content || (!ADM() && i.category));
+    const o = { date, items };
+    Object.defineProperty(o, '_node', { value: day });   // 送るときは含めない（失敗したら入力欄に戻す）
+    return o;
+  }).filter(d => d.items.length);
+}
+function resetActivity() { $('days').innerHTML = ''; addDay(); actEdit = null; $('aEdit').style.display = 'none'; $('addDayBtn').style.display = ''; $('aSubmit').textContent = '給与タブへ反映'; }
+function cancelActEdit() { resetActivity(); msg('aMsg'); }
+
+function sendActivity() {
+  if (needMember('aMsg')) return;
+  const errs = [], days = readDays(errs);
+  if (!days.length) errs.push('活動を1件以上入力してください');
+  days.forEach(d => {
+    if (!d.date) errs.push('活動日を選択してください'); else if (!inMonth_(d.date)) errs.push(`${d.date}：` + MONTH_NG());
+    d.items.forEach((i, n) => {
+      const t = `${d.date} 活動${n + 1}：`;
+      if (!(Number(i.minutes) > 0) || (!ADM() && !i.category)) errs.push(t + (ADM() ? '時間は必須です' : '時間・活動区分は必須です'));   // 管理者は日付と時間だけでよい
+      if (REQ('work', 'content') && !i.content) errs.push(t + FC('work', 'content').label + 'は必須です');
+    });
+  });
+  if (errs.length) return msg('aMsg', 'ng', errs.join('\n'));
+  $('aSubmit').disabled = true; msg('aMsg', 'warn', '反映中…');
+  const fail = e => { $('aSubmit').disabled = false; msg('aMsg', 'ng', 'エラー：' + e.message); };
+  if (actEdit) {
+    return google.script.run.withSuccessHandler(res => {
+      $('aSubmit').disabled = false;
+      const r = res.results[0] || {};
+      msg('aMsg', r.status === '反映済' ? 'ok' : 'warn', `修正しました：${r.status}${r.reason ? '（' + r.reason + '）' : ''}`);
+      if (r.status === '反映済') { resetActivity(); HIST = null; }
+    }).withFailureHandler(fail).updateActivity(member(), actEdit, Object.assign({ date: days[0].date }, days[0].items[0]));
+  }
+  $('aSubmit').disabled = false;
+  const dnodes = days.map(d => d._node);
+  bgSend({ label: `稼働時間（${days.length}日分）`, box: 'days', reset: resetActivity, msgId: 'aMsg', after: sum,
+    call: run => run.submitActivityDays(days),
+    done: list => {
+      const lines = [], keep = [];
+      let ok = true;
+      list.forEach((res, di) => {
+        let bad = false;
+        res.results.forEach((r, i) => { if (r.status !== '反映済') { ok = false; if (r.status !== '重複スキップ') bad = true; } lines.push(`${res.date.slice(5).replace('-', '/')} ${i + 1}. ${r.status}${r.reason ? '：' + r.reason : ''}  ${r.content || ''}`); });
+        if (res.check && !res.check.match) lines.push(`${res.check.month}月：入力行の合計と月計が合いません（要確認）`);
+        if (bad) keep.push(dnodes[di]);
+      });
+      return { ok, text: ok ? '反映しました' : lines.join('\n'), keep };
+    } });
+}
+
+/* ---------- 現地活動費・SNS投稿 ---------- */
+const allowEdit = { genba: null, sns: null };
+function addGenbaDay(date, content) {
+  const rows = document.querySelectorAll('#gDays .gRowDay');
+  if (!date) {
+    const last = rows.length ? rows[rows.length - 1].querySelector('.gD').value : '';
+    date = last ? nextDay(last) : today();
+  }
+  const d = document.createElement('div');
+  d.className = 'card gRowDay';
+  d.innerHTML = `<button class="del" type="button" onclick="this.parentNode.remove();genbaSum()">削除</button>
+    ${dateField('gD', '活動日', date)}
+    <div class="row" style="${SHOW('genba', 'content') ? '' : 'display:none'}">${LBL('genba', 'content')}<input class="gT" placeholder="${PH('genba', 'content')}" value="${esc(content || '')}"></div>
+    ${extrasHtml('genba')}`;
+  d.querySelector('.gD').addEventListener('change', genbaSum);
+  $('gDays').appendChild(d);
+  genbaSum();
+}
+function genbaSum() {
+  const ds = [...document.querySelectorAll('#gDays .gRowDay')].map(r => readDate(r, 'gD').date);
+  const yen = ds.reduce((t, d) => t + Number(genbaUnit(d)), 0);
+  $('gTotal').textContent = ds.length ? `${ds.length}日 ＝ ${yen.toLocaleString()}円` : '';
+}
+function addPost(v) {
+  v = v || {};
+  const d = document.createElement('div');
+  d.className = 'card';
+  d.innerHTML = `
+    <button class="del" onclick="this.parentNode.remove();snsSum()">削除</button>
+    ${dateField('pDate', '投稿日', v.date || today())}
+    <div class="row"><label>種類</label><select class="pKind" onchange="snsSum()"></select></div>
+    <div class="row" style="${SHOW('sns', 'content') ? '' : 'display:none'}">${LBL('sns', 'content')}<input class="pText" placeholder="${PH('sns', 'content')}" value="${esc(v.content || '')}"></div>
+    ${extrasHtml('sns')}`;
+  $('posts').appendChild(d);
+  const fill = () => { const k = d.querySelector('.pKind'), cur = k.value || v.snsKind; const dt = readDate(d, 'pDate').date; k.innerHTML = snsKinds(dt).map(x => `<option value="${esc(x.name)}">${esc(x.name)}（${Number(x.unit).toLocaleString()}円）</option>`).join(''); if (cur) k.value = cur; snsSum(); };
+  d.querySelector('.pDate').addEventListener('change', fill);
+  d.querySelector('.pDateM').addEventListener('change', fill);
+  fill();
+}
+function snsSum() {
+  const cards = [...document.querySelectorAll('#posts .card')];
+  const yen = cards.reduce((t, c) => { const k = c.querySelector('.pKind').value; const x = snsKinds(readDate(c, 'pDate').date).find(y => y.name === k); return t + (x ? x.unit : 0); }, 0);
+  $('sTotal').textContent = cards.length ? `${cards.length}件 ＝ ${yen.toLocaleString()}円` : '';
+}
+function readAllowance(t, errs) {
+  if (t === 'genba') return [...document.querySelectorAll('#gDays .gRowDay')].map(r => { const d = readDate(r, 'gD'); return { date: d.date, content: r.querySelector('.gT').value.trim(), extra: readExtras(r, errs, `${d.date}：`) }; });
+  return [...document.querySelectorAll('#posts .card')].map(c => { const d = readDate(c, 'pDate'); return { date: d.date, kind: c.querySelector('.pKind').value, content: c.querySelector('.pText').value.trim(), extra: readExtras(c, errs, `${d.date}：`) }; });
+}
+function sendAllowance(t) {
+  const P = t === 'genba' ? 'g' : 's';
+  if (needMember(P + 'Msg')) return;
+  const errs = [], entries = readAllowance(t, errs);
+  if (!entries.length) errs.push(t === 'genba' ? '活動した日を1日以上入れてください' : '投稿を1件以上入力してください');
+  entries.forEach(e => {
+    if (!e.date) errs.push('日付は必須です');
+    else if (!inMonth_(e.date)) errs.push(`${e.date}：` + MONTH_NG());
+    if (REQ(t, 'content') && !e.content) errs.push(`${e.date}：${FC(t, 'content').label}は必須です`);
+    if (t === 'sns' && !e.kind) errs.push(`${e.date}：種類を選んでください`);
+  });
+  if (errs.length) return msg(P + 'Msg', 'ng', errs.join('\n'));
+  if (!allowEdit[t]) {
+    const nodes = t === 'genba' ? [...document.querySelectorAll('#gDays .gRowDay')] : [...document.querySelectorAll('#posts .card')];
+    return bgSend({ label: t === 'genba' ? `現地活動費（${entries.length}日）` : `SNS投稿（${entries.length}件）`, box: t === 'genba' ? 'gDays' : 'posts', msgId: P + 'Msg',
+      reset: () => cancelAllowEdit(t, true), after: t === 'genba' ? genbaSum : snsSum,
+      call: run => run.submitAllowance({ member: member(), type: t, region: t === 'genba' ? genbaRegion() : '', entries, id: '' }),
+      done: r => {
+        const ok = r.results.every(x => /済$/.test(x.status));
+        const keep = r.results.map((x, i) => (/済$|重複スキップ/.test(x.status) ? null : nodes[i]));
+        return { ok, text: `${r.days}件（${r.amount.toLocaleString()}円）` + (ok ? 'を申請しました' : '\n' + r.results.map(x => `${x.date.slice(5).replace('-', '/')}：${x.status}${x.reason ? '（' + x.reason + '）' : ''}`).join('\n')), keep };
+      } });
+  }
+  $(P + 'Submit').disabled = true; msg(P + 'Msg', 'warn', '申請中…');
+  google.script.run.withSuccessHandler(r => {
+    $(P + 'Submit').disabled = false;
+    const lines = r.results.map(x => `${x.date.slice(5).replace('-', '/')}：${x.status}${x.reason ? '（' + x.reason + '）' : ''}`);
+    const ok = r.results.every(x => /済$/.test(x.status));
+    msg(P + 'Msg', ok ? 'ok' : 'warn', `${r.days}件を申請しました（${r.amount.toLocaleString()}円）\n` + lines.join('\n'));
+    if (ok) { cancelAllowEdit(t, true); HIST = null; }
+  }).withFailureHandler(e => { $(P + 'Submit').disabled = false; msg(P + 'Msg', 'ng', 'エラー：' + e.message); })
+    .submitAllowance({ member: member(), type: t, region: t === 'genba' ? genbaRegion() : '', entries: allowEdit[t] ? entries.slice(0, 1) : entries, id: allowEdit[t] ? allowEdit[t].id : '' });
+}
+function cancelAllowEdit(t, keepMsg) {
+  allowEdit[t] = null;
+  if (t === 'genba') { $('gEdit').style.display = 'none'; $('gAdd').style.display = ''; $('gDays').innerHTML = ''; addGenbaDay(); $('gSubmit').textContent = '現地活動費を申請'; }
+  else { $('sEdit').style.display = 'none'; $('sAdd').style.display = ''; $('posts').innerHTML = ''; addPost(); $('sSubmit').textContent = 'SNS投稿を申請'; }
+  if (!keepMsg) msg(t === 'genba' ? 'gMsg' : 'sMsg');
+}
+function editAllow(i) {
+  const a = HIST.allowances[i];
+  allowEdit[a.type] = a;
+  if (a.type === 'genba') {
+    $('gDays').innerHTML = ''; addGenbaDay(a.date, a.content); setGenbaRegion(a.region);
+    $('gEdit').style.display = 'block'; $('gAdd').style.display = 'none'; $('gSubmit').textContent = '修正を保存';
+  } else {
+    $('posts').innerHTML = ''; addPost(a);
+    $('sEdit').style.display = 'block'; $('sAdd').style.display = 'none'; $('sSubmit').textContent = '修正を保存';
+  }
+  go(a.type);
+}
+
+/* ---------- ファイル読み込み（写真は小さくしてから送る） ---------- */
+async function readFileEl(el) {
+  const f = el && !el.disabled ? el.files[0] : null;
+  if (!f) return null;
+  if (!/^(image\/|application\/pdf)/.test(f.type)) throw new Error('画像かPDFを選んでください');
+  const small = typeof pineShrink === 'function' ? await pineShrink(f) : null, src = small || f;
+  if (src.size > 10 * 1024 * 1024) throw new Error('ファイルが10MBを超えています');
+  return new Promise((ok, ng) => { const rd = new FileReader(); rd.onload = () => ok({ name: small ? f.name.replace(/\.\w+$/, '') + '.jpg' : f.name, mime: small ? 'image/jpeg' : f.type, data: String(rd.result).split(',')[1] }); rd.onerror = () => ng(new Error('ファイルを読み込めませんでした')); rd.readAsDataURL(src); });
+}
+
+/* ---------- 経費（複数まとめて） ---------- */
+const OUTB = '予算外（予算にない支出）';
+function addExp(v) {
+  v = v || {};
+  const prev = [...document.querySelectorAll('#eCards .ecard')].pop();
+  const me = INIT.members.find(m => m.name === member());
+  const d = document.createElement('div');
+  d.className = 'card ecard';
+  d.innerHTML = `<button class="del" type="button" onclick="this.parentNode.remove();expSum()">削除</button>
+    <div class="ttl2"></div>
+    <div class="row"><label>利用日</label><input type="date" class="eDate" value="${esc(v.date || (prev ? prev.querySelector('.eDate').value : today()))}"></div>
+    <div class="row eMain"><label>${esc(FC('expense', 'amount').label)}</label><input type="number" class="eAmt yen" inputmode="numeric" min="1" oninput="expSum()" value="${v.amount || ''}"></div>
+    <div class="row eMain"><label>${esc(FC('expense', 'pj').label)}</label><select class="ePj">${pjOpts([...new Set(INIT.pjs.filter(p => p !== 'DL全体').concat(['代理短期交通費送金']))], '選択')}</select></div>
+    <div class="eProxy" style="display:none"><div class="row"><label>短期交通費の名前</label><input class="eProxyName"></div><div class="row"><label>参加日程</label><input class="eProxySchedule"></div></div>
+    <div class="row eMain eBudgetRow"><label>分類</label><div><select class="eBud"></select></div></div>
+    <div class="row"><label class="opt">領収書</label><div><input class="claimReceipt" type="file" accept="image/*,application/pdf"><div class="hint">1枚の写真に複数の領収書を写せます。備考に内訳を記入してください。</div></div></div>
+    <div class="row ePartsRow" style="${v.id ? 'display:none' : ''}"><label class="opt">内訳</label><div>
+      <div class="hint">1枚の領収書に、予算元（PJ）が違うものや、経費にできないものがまざっているときだけ使います。経費にできない分は入れないでください。</div>
+      <div class="eParts"></div><button class="mini ePartBtn" type="button" onclick="addExpPart(this.closest('.ecard'))">＋ 内訳に分ける</button>
+      <div class="eTotalRow" style="display:none;margin-top:6px"><label class="opt">領収書の合計金額（経費にできない分も含む）</label><input type="number" class="eRcptTotal yen" inputmode="numeric" min="1" placeholder="例：5000" oninput="expSum()"></div>
+      <div class="hint ePartSum"></div></div></div>
+    <div class="row"><label class="${ADM() ? 'opt' : ''}">${esc(FC('expense', 'settle').label)}</label><div><select class="eSettle">${opts(INIT.settles, ADM() ? '（空なら本人立替）' : '選択')}</select>
+      <select class="eStaff" style="display:none;margin-top:4px">${opts(INIT.staff || [], '払った社員を選ぶ')}</select><div class="hint eSetInfo"></div></div></div>
+    <div class="row eNoteRow" style="${SHOW('expense', 'note') ? '' : 'display:none'}">${LBL('expense', 'note')}<input class="eNote" placeholder="${PH('expense', 'note')}" value="${esc(v.note || '')}"></div>
+    ${extrasHtml('expense')}`;
+  $('eCards').appendChild(d);
+  const q = c => d.querySelector(c);
+  q('.ePj').onchange = () => { setBudgetOpts(d); toggleProxyExpense(d); };
+  q('.eSettle').onchange = () => onSettle(d);
+  const pick = (sel, val) => { if (val) q(sel).value = val; };
+  pick('.ePj', v.pj || (prev ? prev.querySelector('.ePj').value : (me ? me.pj : '')));
+  setBudgetOpts(d, v.budget || (prev && !v.pj ? prev.querySelector('.eBud').value : ''));
+  if (v.pj === '代理短期交通費送金') { try { const m=String(v.note||'').match(/^代理送金情報:(\{.*\})(?: \/ |（|$)/); const x=m?JSON.parse(m[1]):{}; q('.eProxyName').value=x.name||'';q('.eProxySchedule').value=x.schedule||''; } catch(e) {} }
+  if (v.settle) setSettle(d, v.settle); else if (prev) { q('.eSettle').value = prev.querySelector('.eSettle').value; q('.eStaff').value = prev.querySelector('.eStaff').value; onSettle(d); }
+  toggleProxyExpense(d);
+  renumber('#eCards .ecard', '経費'); expSum();
+}
+/** 内訳の1行（金額・PJ・予算元）を作る。行の中に .ePj/.eBud があるので setBudgetOpts がそのまま使える */
+function makeExpPart(card, v) {
+  const r = document.createElement('div');
+  r.className = 'ePart';
+  r.style.cssText = 'border:1px dashed #cbd5e1;border-radius:8px;padding:6px;margin:6px 0';
+  r.innerHTML = `<div style="display:flex;gap:6px;align-items:center"><b class="ePartNo" style="white-space:nowrap"></b><input type="number" class="eAmt yen" inputmode="numeric" min="1" placeholder="金額（円）" oninput="expSum()"><button class="mini del" type="button">削除</button></div>
+    <select class="ePj" style="margin-top:4px">${pjOpts(INIT.pjs.filter(p => p !== 'DL全体'), 'PJ・企画を選択')}</select>
+    <div><select class="eBud" aria-label="分類" style="margin-top:4px"></select></div>`;
+  r.querySelector('.eAmt').value = v.amount || '';
+  r.querySelector('.ePj').value = v.pj || '';
+  setBudgetOpts(r, v.budget || '');
+  r.querySelector('.ePj').onchange = () => setBudgetOpts(r);
+  r.querySelector('.del').onclick = () => { r.remove(); mergeExpParts(card); expSum(); };
+  card.querySelector('.eParts').appendChild(r);
+  return r;
+}
+/** 「内訳に分ける」：上の金額・PJ・予算元を内訳1に移して、内訳2を足す。2回目からは内訳を1つ足す */
+function addExpPart(card) {
+  const q = c => card.querySelector(c);
+  if (!card.querySelector('.ePart')) {
+    makeExpPart(card, { amount: q('.eAmt').value, pj: q('.ePj').value, budget: q('.eBud').value });
+    q('.eAmt').value = '';   // 上の欄は使わない（合計に二重に入らないよう空に）
+    card.querySelectorAll('.eMain').forEach(e => { e.style.display = 'none'; });
+    q('.eTotalRow').style.display = '';
+    q('.ePartBtn').textContent = '＋ 内訳を追加';
+  }
+  makeExpPart(card, { pj: card.querySelector('.ePart .ePj').value });
+  expSum();
+}
+/** 内訳が1つだけになったら、上の欄に戻す */
+function mergeExpParts(card) {
+  const ps = card.querySelectorAll('.ePart');
+  if (ps.length !== 1) return;
+  const r = ps[0], q = c => card.querySelector(c);
+  const v = { amount: r.querySelector('.eAmt').value, pj: r.querySelector('.ePj').value, budget: r.querySelector('.eBud').value };
+  r.remove();
+  card.querySelectorAll('.eMain').forEach(e => { e.style.display = ''; });
+  q('.eAmt').value = v.amount; q('.ePj').value = v.pj; setBudgetOpts(card, v.budget);
+  q('.eTotalRow').style.display = 'none'; q('.eRcptTotal').value = '';
+  q('.ePartBtn').textContent = '＋ 内訳に分ける';
+}
+/** 内訳の番号と合計の表示 */
+function expParts(card) {
+  const ps = [...card.querySelectorAll('.ePart')];
+  ps.forEach((p, i) => { p.querySelector('.ePartNo').textContent = `内訳${i + 1}`; });
+  const box = card.querySelector('.ePartSum');
+  if (!box) return;
+  if (!ps.length) { box.textContent = ''; return; }
+  const sum = ps.reduce((t, p) => t + (Number(p.querySelector('.eAmt').value) || 0), 0), tot = Number(card.querySelector('.eRcptTotal').value) || 0;
+  box.textContent = `内訳 ${ps.length}つ・申請する合計 ${sum.toLocaleString()}円` + (tot ? `（領収書 ${tot.toLocaleString()}円のうち。経費にしない分 ${(tot - sum).toLocaleString()}円）` : '');
+}
+function renumber(sel, name) { const l = document.querySelectorAll(sel); l.forEach((c, i) => { c.querySelector('.ttl2').textContent = l.length > 1 ? `${name} ${i + 1}` : ''; c.querySelector('.del').style.display = l.length > 1 ? '' : 'none'; }); }
+function expSum() { renumber('#eCards .ecard', '経費'); document.querySelectorAll('#eCards .ecard').forEach(expParts); const s = [...document.querySelectorAll('#eCards .eAmt')].reduce((t, e) => t + (Number(e.value) || 0), 0); const n = document.querySelectorAll('#eCards .ecard').length; $('eTotal').textContent = n > 1 ? `${n}件・合計 ${s.toLocaleString()}円` : ''; }
+const EXPENSE_CLASSIFICATIONS = ['宿泊費', '短期インターン交通費', 'イベント費', '宣伝費', 'ユニホーム費', 'そのほか経費'];
+function setBudgetOpts(d, keep) {
+  const sel = d.querySelector('.eBud');
+  const cur = keep || sel.value;
+  sel.innerHTML = opts(EXPENSE_CLASSIFICATIONS, '分類を選択');
+  if (EXPENSE_CLASSIFICATIONS.includes(cur)) sel.value = cur;
+}
+function toggleProxyExpense(d) {
+  const proxy=d.querySelector('.ePj').value==='代理短期交通費送金';
+  d.querySelector('.eProxy').style.display=proxy?'':'none';
+  d.querySelector('.ePartsRow').style.display=(proxy || expEdit)?'none':'';
+  d.querySelector('.eBudgetRow').style.display=proxy?'none':'';
+  d.querySelector('.eNoteRow').style.display=proxy?'none':(SHOW('expense','note')?'':'none');
+  d.querySelector('.eAmt').previousElementSibling.textContent=proxy?'送金金額':FC('expense','amount').label;
+  d.querySelector('.eSettle').disabled=proxy;
+  d.querySelector('.claimReceipt').disabled=proxy;
+  if(proxy){d.querySelector('.eSettle').value='本人立替';onSettle(d);}
+}
+function settleValue(d) { const v = d.querySelector('.eSettle').value; if (v !== '社員立替') return v; const s = d.querySelector('.eStaff').value; return s ? `社員立替（${s}）` : ''; }
+function setSettle(d, v) { v = String(v || ''); const m = v.match(/^社員立替（(.+)）$/); d.querySelector('.eSettle').value = m ? '社員立替' : (/^本人立替/.test(v) ? '本人立替' : v); d.querySelector('.eStaff').value = m ? m[1] : ''; onSettle(d); }
+function payText(v, staff) {
+  if (/^本人立替/.test(v)) return '💴 自分のお金で払った分 → 給与と一緒に振り込まれます。';
+  if (/^社員立替/.test(v)) return `🏢 社員${staff ? '（' + staff + 'さん）' : ''}が払った分 → 振り込みはありません（社員に精算）。`;
+  if (v === '現地精算済み') return '✅ その場で精算済み → 振り込みはありません。';
+  return '';
+}
+function onSettle(d) { const v = d.querySelector('.eSettle').value; d.querySelector('.eStaff').style.display = v === '社員立替' ? '' : 'none'; d.querySelector('.eSetInfo').textContent = payText(v, d.querySelector('.eStaff').value); }
+function setStore(d, v) {   // 一覧にない古い店名は「その他」＋支払先として表示
+  v = String(v || ''); const m = v.match(/^その他（(.*)）$/), known = INIT.stores.includes(v);
+  d.querySelector('.eStore').value = known ? v : v ? 'その他' : ''; d.querySelector('.eStore').onchange();
+  if (!known && v) d.querySelector('.eStoreO').value = m ? m[1] : v;
+}
+function resetExpense() { $('eCards').innerHTML = ''; expEdit = null; addExp(); $('eEdit').style.display = 'none'; $('eAdd').style.display = ''; $('eSubmit').textContent = '経費台帳へ登録'; }
+function cancelExpEdit() { resetExpense(); msg('eMsg'); }
+
+async function sendExpense() {
+  if (needMember('eMsg')) return;
+  if (!canSubmitExpense()) return msg('eMsg', 'ng', '申請するメンバーを選んでください');
+  const errs = [];
+  const cards = [...document.querySelectorAll('#eCards .ecard')];
+  const list = cards.map((d, i) => {
+    const q = c => d.querySelector(c), t = cards.length > 1 ? `経費${i + 1}：` : '';
+    const dt = readDate(d, 'eDate');
+    const p = { id: expEdit ? expEdit.id : '', date: dt.date, monthOnly: dt.monthOnly, pj: q('.ePj').value, budget: q('.eBud').value, amount: q('.eAmt').value,
+      settle: settleValue(d), note: q('.eNote').value.trim(), samePaper: false, extra: readExtras(d, errs, t),
+      parts: expEdit ? [] : [...d.querySelectorAll('.ePart')].map(r => ({ amount: r.querySelector('.eAmt').value, pj: r.querySelector('.ePj').value, budget: r.querySelector('.eBud').value })),
+      receiptTotal: expEdit ? '' : (d.querySelector('.eRcptTotal') || {}).value || '' };
+    const proxy=p.pj==='代理短期交通費送金';
+    if(proxy){p.proxy={name:q('.eProxyName').value.trim(),schedule:q('.eProxySchedule').value.trim()};p.budget='短期インターン交通費';p.settle='本人立替';if(!p.proxy.name||!p.proxy.schedule)errs.push(t+'短期交通費の名前・参加日程を入力してください');}
+    if (p.parts.length) { const f = p.parts.shift(); p.amount = f.amount; p.pj = f.pj; p.budget = f.budget; }   // 内訳1が本体、内訳2からを parts に
+    p.parts.forEach((x, k) => { if (!(Number(x.amount) > 0) || !x.pj || !x.budget) errs.push(t + `内訳${k + 2}：金額・PJ・予算元を入れてください`); else if (/レンタカー|ガソリン/.test(x.budget)) errs.push(t + `内訳${k + 2}：レンタカー・ガソリンは「🚃 交通費」で申請してください`); });
+    if (p.parts.length && Number(p.receiptTotal) > 0 && Number(p.receiptTotal) < [p.amount].concat(p.parts.map(x => x.amount)).reduce((a, b) => a + (Number(b) || 0), 0)) errs.push(t + '内訳の合計が領収書の合計金額より多くなっています');
+    // 管理者は 名前・月・金額・PJ・予算元 だけでよい（社員立替を選んだときは社員も）
+    const need = [['date', '利用日'], ['amount', '金額'], ['pj', 'PJ・企画'], ['budget', '分類']];
+    if (!ADM() || q('.eSettle').value) need.push(['settle', '精算方法（社員立替は社員も）']);
+    const miss = need.filter(([k]) => !p[k]).map(([, n]) => n);
+    if (!proxy && REQ('expense', 'note') && !p.note) miss.push(FC('expense', 'note').label);
+    if (miss.length) errs.push(t + '未入力：' + miss.join('、'));
+    else if (!inMonth_(p.date)) errs.push(t + MONTH_NG());
+    if (/レンタカー|ガソリン/.test(p.budget)) errs.push(t + 'レンタカー・ガソリンは（現地での分も）「🚃 交通費」で申請してください');
+    p._d = d;
+    return p;
+  });
+  if (errs.length) return msg('eMsg', 'ng', errs.join('\n'));
+  $('eSubmit').disabled = true; msg('eMsg', 'warn', 'アップロード中…');
+  const fail = e => { $('eSubmit').disabled = false; msg('eMsg', 'ng', 'エラー：' + e.message); };
+  try { await attachClaimReceipts(list); } catch (e) { return fail(e); }
+  if (expEdit) {
+    return google.script.run.withSuccessHandler(r => {
+      $('eSubmit').disabled = false;
+      msg('eMsg', r.needCheck ? 'warn' : 'ok', '修正しました' + (r.needCheck ? '（「要確認」。備考を管理者が確認します）' : '') + (r.fileName ? '\n領収書：' + r.folder + ' に「' + r.fileName + '」で保存' : ''));
+      resetExpense(); HIST = null;
+    }).withFailureHandler(fail).submitExpense(list[0]);
+  }
+  $('eSubmit').disabled = false;
+  bgSend({ label: `経費（${list.length}件）`, box: 'eCards', reset: resetExpense, msgId: 'eMsg', after: expSum,
+    call: run => run.submitExpenses(list),
+    done: rs => ({ ok: rs.every(r => r.ok), keep: rs.filter(r => !r.ok).map(r => cards[r.no - 1]),
+      text: rs.map(r => `${rs.length > 1 ? '経費' + r.no + '：' : ''}${r.ok ? '登録しました' + (r.parts > 1 ? `（内訳${r.parts}つ）` : '') + (r.needCheck ? '（要確認）' : '') : 'エラー：' + r.error}`).join('\n') }) });
+}
+
+/* ---------- 交通費（複数まとめて） ---------- */
+let transEdit = null;
+const displayMemberName = name => String(name).replace(/^[^\p{L}\p{N}]+/u, '');
+function memberOption(name, selected) {
+  return `<option value="${esc(name)}"${selected ? ' selected' : ''}>${esc(displayMemberName(name))}</option>`;
+}
+function memberOptions(sel) { return INIT.members.map(m => memberOption(m.name, m.name === sel)).join(''); }
+function transportDayOptions(month, day) {
+  const [year, number] = month.split('-').map(Number);
+  const last = new Date(year, number, 0).getDate();
+  return '<option value="">日を選ぶ</option>' + Array.from({ length: last }, (_, i) => {
+    const value = pad(i + 1);
+    return `<option value="${value}"${value === day ? ' selected' : ''}>${i + 1}日</option>`;
+  }).join('');
+}
+function addTrans(v) {
+  v = v || {};
+  const prev = [...document.querySelectorAll('#tCards .tcard')].pop();
+  const d = document.createElement('div');
+  d.className = 'card tcard';
+  const rt = String(v.route || '').split(/\s*(?:→|->|～|〜)\s*/);
+  d.innerHTML = `<button class="del" type="button" onclick="this.parentNode.remove();transTotal()">削除</button>
+    <div class="ttl2"></div>
+    <div class="row"><label>利用日</label><input type="date" class="tDate" value="${esc(v.date || (prev ? prev.querySelector('.tDate').value : today()))}" min="${monthMin()}" max="${monthMax()}"></div>
+    <div class="row"><label class="${ADM() ? 'opt' : ''}">${esc(FC('transport', 'mode').label)}</label><select class="tMode">${opts(INIT.transports, '選択')}</select></div>
+    <div class="row"><label>区間</label><div><input class="tFrom" aria-label="出発地" placeholder="出発地" value="${esc(rt[0] || '')}"><div class="tStops"></div><button class="mini" type="button" onclick="addTransportStop(this.closest('.tcard'))">＋ 経由地</button><input class="tTo" aria-label="到着地" placeholder="到着地" value="${esc(rt.length > 1 ? rt.at(-1) : '')}"></div></div>
+    <div class="row"><label class="opt">領収書</label><div><input class="claimReceipt" type="file" accept="image/*,application/pdf"><div class="hint">1枚の写真に複数の領収書を写せます。備考に内訳を記入してください。</div></div></div>
+    <div class="row"><label>領収書の金額</label><input type="number" class="tAmt yen" inputmode="numeric" min="1" value="${v.receiptAmount || v.amount || ''}"></div>
+    <div class="row"><label class="opt">定期区間の金額（引く分）</label><div><input type="number" class="tTeiki yen" inputmode="numeric" min="0" placeholder="定期がなければ空欄" value="${v.teiki || ''}">
+      <div class="hint">通学・通勤の定期券でまかなえる区間がある場合、その区間の金額を入れてください。領収書の金額から引いた分を申請します。</div><div class="tNet" style="font-weight:700;margin-top:4px"></div></div></div>
+    <div class="row"><label>精算方法</label><div><select class="eSettle">${opts(INIT.settles, '選択')}</select>
+      <select class="eStaff" style="display:none;margin-top:4px">${opts(INIT.staff || [], '払った社員を選ぶ')}</select><div class="hint eSetInfo"></div></div></div>
+    <div class="row" style="${SHOW('transport', 'split') ? '' : 'display:none'}"><label class="opt">${esc(FC('transport', 'split').label)}</label><div>
+      <div class="hint">${PH('transport', 'split')}。ほかのメンバーの分も一緒に払ったときは「＋ メンバー」で、その人と金額を足してください（内訳の合計＝金額）。</div>
+      <div class="tSplit"></div><button class="mini" type="button">＋ メンバー</button> <span class="hint tSplitSum"></span></div></div>
+    <div class="row" style="${SHOW('transport', 'note') ? '' : 'display:none'}">${LBL('transport', 'note')}<input class="tNote" placeholder="${PH('transport', 'note')}" value="${esc(String(v.note || '').replace(/（[^）]*修正）$/, ''))}"></div>
+    ${extrasHtml('transport')}`;
+  $('tCards').appendChild(d);
+  rt.slice(1, -1).forEach(stop => addTransportStop(d, stop));
+  if (v.mode) d.querySelector('.tMode').value = v.mode; else if (prev) d.querySelector('.tMode').value = prev.querySelector('.tMode').value;
+  d.querySelector('.eSettle').onchange = () => onSettle(d);
+  d.querySelector('.eStaff').onchange = () => onSettle(d);
+  if (v.settle) setSettle(d, v.settle);
+  else if (prev) { d.querySelector('.eSettle').value = prev.querySelector('.eSettle').value; d.querySelector('.eStaff').value = prev.querySelector('.eStaff').value; onSettle(d); }
+  else { d.querySelector('.eSettle').value = '本人立替'; onSettle(d); }   // ふだんは自分で払った分
+  d.querySelector('.tSplit + .mini').onclick = () => addSplit(d);
+  d.querySelector('.tAmt').oninput = () => transSum(d);
+  d.querySelector('.tTeiki').oninput = () => transSum(d);
+  (v.split && v.split.length > 1 ? v.split : []).forEach(s => addSplit(d, s.name, s.amount));
+  transSum(d);
+}
+function addSplit(d, name, amount) {
+  const r = document.createElement('div');
+  r.className = 'row-split';
+  r.style.cssText = 'display:grid;grid-template-columns:1fr 120px 50px;gap:6px;margin:4px 0';
+  r.innerHTML = `<select class="sName">${memberOptions(name || '')}</select><input type="number" class="sAmt yen" inputmode="numeric" min="1" placeholder="円" value="${amount || ''}"><button class="mini del" type="button">削除</button>`;
+  r.querySelector('.sAmt').oninput = () => transSum(d);
+  r.querySelector('.del').onclick = () => { r.remove(); transSum(d); };
+  d.querySelector('.tSplit').appendChild(r);
+  transSum(d);
+}
+/** 申請する金額＝領収書の金額−定期区間の金額 */
+function transNet(d) { return (Number(d.querySelector('.tAmt').value) || 0) - (Number(d.querySelector('.tTeiki').value) || 0); }
+/** 内訳：自分の分＝金額−ほかの人の分 */
+function readSplit(d) {
+  const others = [...d.querySelectorAll('.row-split')].map(r => ({ name: r.querySelector('.sName').value, amount: Number(r.querySelector('.sAmt').value) || 0 }));
+  if (!others.length) return [];
+  const total = transNet(d), rest = total - others.reduce((t, x) => t + x.amount, 0);
+  const mine = others.find(x => x.name === member());
+  if (mine) mine.amount += rest; else others.unshift({ name: member(), amount: rest });
+  return others;
+}
+function transSum(d) {
+  const s = readSplit(d);
+  d.querySelector('.tSplitSum').textContent = s.length ? '内訳：' + s.map(x => `${x.name} ${x.amount.toLocaleString()}円`).join('／') : '';
+  const tk = Number(d.querySelector('.tTeiki').value) || 0, net = transNet(d);
+  d.querySelector('.tNet').textContent = tk > 0 ? `申請する金額：${net.toLocaleString()}円（領収書 ${(Number(d.querySelector('.tAmt').value) || 0).toLocaleString()}円 − 定期区間 ${tk.toLocaleString()}円）` : '';
+  d.querySelector('.tNet').style.color = tk > 0 && net <= 0 ? '#c0392b' : '';
+  transTotal();
+}
+function transTotal() { renumber('#tCards .tcard', '交通費'); const n = document.querySelectorAll('#tCards .tcard').length; const s = [...document.querySelectorAll('#tCards .tcard')].reduce((t, c) => t + transNet(c), 0); $('tTotal').textContent = n > 1 ? `${n}件・合計 ${s.toLocaleString()}円` : ''; }
+function resetTransport() { $('tCards').innerHTML = ''; transEdit = null; addTrans(); $('tEdit').style.display = 'none'; $('tAdd').style.display = ''; $('tSubmit').textContent = '交通費を申請'; }
+function cancelTransEdit() { resetTransport(); msg('tMsg'); }
+function addTransportStop(card, value = '') {
+  const row = document.createElement('div');
+  const input = document.createElement('input');
+  input.className = 'tStop'; input.placeholder = '経由地'; input.setAttribute('aria-label', '経由地'); input.value = value;
+  const remove = document.createElement('button');
+  remove.type = 'button'; remove.className = 'mini'; remove.textContent = '経由地を削除'; remove.onclick = () => row.remove();
+  row.append(input, remove); card.querySelector('.tStops').appendChild(row);
+}
+async function attachClaimReceipts(list) {
+  for (const p of list) {
+    const input = p._d.querySelector('.claimReceipt');
+    const file = !input.disabled && input.files[0];
+    if (file) {
+      if (!/^(image\/|application\/pdf$)/.test(file.type)) throw new Error('領収書は画像かPDFを選んでください');
+      const src = (typeof pineShrink === 'function' && await pineShrink(file)) || file;
+      if (src.size > 10 * 1024 * 1024) throw new Error('領収書は10MBまでです');
+      const data = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result).split(',')[1]);
+        reader.onerror = () => reject(new Error('領収書を読み込めませんでした'));
+        reader.readAsDataURL(src);
+      });
+      p.claimReceipt = { name: src === file ? file.name : file.name.replace(/\.[^.]+$/, '') + '.jpg', mime: src.type, data };
+    }
+    delete p._d;
+  }
+}
+async function sendTransport() {
+  if (needMember('tMsg')) return;
+  const errs = [];
+  const cards = [...document.querySelectorAll('#tCards .tcard')];
+  const list = cards.map((d, i) => {
+    const q = c => d.querySelector(c), t = cards.length > 1 ? `交通費${i + 1}：` : '';
+    const p = { id: transEdit ? transEdit.id : '', date: q('.tDate').value, monthOnly: false, mode: q('.tMode').value, from: q('.tFrom').value.trim(), to: q('.tTo').value.trim(), roundTrip: '',
+      amount: q('.tAmt').value ? String(transNet(d)) : '', receiptAmount: q('.tAmt').value, teiki: q('.tTeiki').value || '0',
+      split: readSplit(d), settle: settleValue(d), note: q('.tNote').value.trim(), extra: readExtras(d, errs, t) };
+    p.route = p.from && p.to ? [p.from, ...[...d.querySelectorAll('.tStop')].map(el => el.value.trim()).filter(Boolean), p.to].join(' → ') : '';
+    const need = (ADM() ? [['date', '利用日'], ['amount', '金額']] : [['date', '利用日'], ['mode', '交通手段'], ['from', 'どこから'], ['to', 'どこまで'], ['amount', '金額']])   // 管理者は名前・月・金額だけでよい
+      .concat(ADM() && !q('.eSettle').value ? [] : [['settle', '精算方法（社員立替は社員も）']]);
+    const miss = need.filter(([k]) => !p[k]).map(([, n]) => n);
+    if (ADM() && !!p.from !== !!p.to) miss.push('区間は「どこから」「どこまで」の両方（なしなら両方空）');
+    if (REQ('transport', 'note') && !p.note) miss.push(FC('transport', 'note').label);
+    if (miss.length) errs.push(t + '未入力：' + miss.join('、'));
+    else if (!inMonth_(p.date)) errs.push(t + MONTH_NG());
+    if (Number(p.teiki) > 0 && p.receiptAmount && !(Number(p.amount) > 0)) errs.push(t + '定期区間の金額が領収書の金額以上です（申請する金額が0円以下になります）');
+    if (p.split.some(x => !x.name || !(x.amount > 0))) errs.push(t + '内訳のメンバーと金額を確かめてください（自分の分が0円以下になっています）');
+    p._d = d;
+    return p;
+  });
+  if (errs.length) return msg('tMsg', 'ng', errs.join('\n'));
+  $('tSubmit').disabled = true; msg('tMsg', 'warn', '申請中…');
+  const fail = e => { $('tSubmit').disabled = false; msg('tMsg', 'ng', 'エラー：' + e.message); };
+  try { await attachClaimReceipts(list); } catch (e) { return fail(e); }
+  if (transEdit) {
+    return google.script.run.withSuccessHandler(r => {
+      $('tSubmit').disabled = false; msg('tMsg', r.needCheck ? 'warn' : 'ok', '修正しました' + (r.needCheck ? '（領収書がないため、管理者が確認します）' : ''));
+      resetTransport(); HIST = null;
+    }).withFailureHandler(fail).submitTransport(list[0]);
+  }
+  $('tSubmit').disabled = false;
+  bgSend({ label: `交通費（${list.length}件）`, box: 'tCards', reset: resetTransport, msgId: 'tMsg', after: transTotal,
+    call: run => run.submitTransports(list),
+    done: rs => ({ ok: rs.every(r => r.ok), keep: rs.filter(r => !r.ok).map(r => cards[r.no - 1]),
+      text: rs.map(r => `${rs.length > 1 ? '交通費' + r.no + '：' : ''}${r.ok ? '申請しました' + (r.needCheck ? '（領収書がないため、管理者が確認します）' : '') : 'エラー：' + r.error}`).join('\n') }) });
+}
+function editTrans(i) {
+  const x = HIST.transports[i];
+  if (!x.mine) return msg('hMsg', 'warn', 'この交通費は支払った人（' + x.payer + '）が修正します');
+  transEdit = x;
+  $('tCards').innerHTML = ''; addTrans(x);
+  $('tEdit').style.display = 'block'; $('tAdd').style.display = 'none'; $('tSubmit').textContent = '修正を保存';
+  msg('tMsg'); go('transport');
+}
+
+/* ---------- リーダーのまとめ申請（管理者はどの定例でも） ---------- */
+function renderMeetings() {
+  const me = member();
+  const mine = m => ADM() || m.leader === me;
+  const list = (INIT.meetings || []).filter(mine);
+  const cur = $('grpCat').value;
+  $('grpCat').innerHTML = '<option value="">' + (list.length ? '選択' : '（リーダーの定例がありません）') + '</option>' + (INIT.meetings || []).map(x =>
+    `<option value="${esc(x.name)}"${mine(x) ? '' : ' disabled'}>${esc(x.name)}（リーダー：${esc(String(x.leader).replace(/^[^\p{L}\p{N}]+/u, ''))}）</option>`).join('');
+  if (cur && list.some(x => x.name === cur)) $('grpCat').value = cur; else if (list.length === 1) $('grpCat').value = list[0].name;
+  $('grpHint').textContent = ADM() ? '管理者は、どの定例でも参加者の分をまとめて入力できます（日付・参加者・時間だけでOK）。' : '各定例は、その定例のリーダーが参加者全員の分をまとめて申請します。細かいMTGは「稼働時間」から各自で申請してください。';
+  $('grpSubmit').disabled = !list.length;
+  if (!list.length) msg('grpMsg', 'warn', '定例のまとめ申請は、各定例のリーダーだけができます。あなたの定例の時間は、リーダーが申請すると自分の給与タブに入ります。'); else msg('grpMsg');
+  renderGroupMembers();
+}
+function renderGroupMembers(extra) {
+  if (!INIT) return;
+  const mt = (INIT.meetings || []).find(x => x.name === $('grpCat').value);
+  const prev = {};
+  document.querySelectorAll('#grpMembers .gRow').forEach(r => prev[r.dataset.name] = { on: r.querySelector('.gOn2').checked, min: r.querySelector('.gMin').value, next: r.querySelector('.gNext').value, added: r.dataset.added });
+  if (!mt) { $('grpMembers').innerHTML = '<p class="hint">定例を選んでください</p>'; $('grpAddSel').innerHTML = ''; return grpSum(); }
+  const names = [...new Set(mt.members.concat(Object.keys(prev).filter(n => prev[n].added), extra ? [extra] : []))];
+  const nx = SHOW('group', 'next');
+  $('grpMembers').innerHTML = `<table class="list"><tr><th style="width:40px">参加</th><th>メンバー</th><th style="width:100px">時間（分）</th><th style="${nx ? '' : 'display:none'}">${esc(FC('group', 'next').label)}（任意）</th></tr>` +
+    names.map(n => { const p = prev[n] || { on: true, min: $('grpMin').value, next: '', added: n === extra || !mt.members.includes(n) ? '1' : '' };
+      return `<tr class="gRow" data-name="${esc(n)}" data-added="${p.added || ''}"><td><input type="checkbox" class="gOn2" style="width:auto" ${p.on ? 'checked' : ''} onchange="grpSum()"></td>
+        <td>${esc(displayMemberName(n))}${p.added ? '<br><span class="hint">追加</span>' : ''}</td>
+        <td><input type="number" class="gMin" min="5" step="5" value="${esc(p.min || '')}" oninput="grpSum()"></td>
+        <td style="${nx ? '' : 'display:none'}"><input class="gNext" placeholder="${PH('group', 'next')}" value="${esc(p.next || '')}"></td></tr>`; }).join('') + '</table>';
+  $('grpAddSel').innerHTML = '<option value="">参加者を選ぶ</option>' + INIT.members.filter(m => !names.includes(m.name)).map(m => memberOption(m.name)).join('');
+  grpSum();
+}
+function grpAddMember() { const n = $('grpAddSel').value; if (!n) return; renderGroupMembers(n); }
+function grpApplyAll() { document.querySelectorAll('#grpMembers .gRow').forEach(r => { if (r.querySelector('.gOn2').checked) r.querySelector('.gMin').value = $('grpMin').value; }); grpSum(); }
+function readGroup() { return [...document.querySelectorAll('#grpMembers .gRow')].filter(r => r.querySelector('.gOn2').checked).map(r => ({ name: r.dataset.name, minutes: Number(r.querySelector('.gMin').value) || 0, next: r.querySelector('.gNext').value.trim() })); }
+function grpSum() { const l = readGroup(); $('grpTotal').textContent = `${l.length}人` + (l.some(x => !x.minutes) ? '（時間が空の人がいます）' : ''); }
+/* ---------- 定例のまとめ申請の修正・削除 ---------- */
+let GRP_HIST = null, GRP_EDIT = null, GRP_REQUEST = null, GRP_ERROR = '', HIST_AFTER = null;
+function renderGroupHist(inMonth, empty) {
+  if (GRP_ERROR) return `<p class="hint">定例を読み込めませんでした：${esc(GRP_ERROR)}</p>`;
+  if (GRP_HIST === null) {
+    withGroupHist();
+    return '<p class="hint">定例を読み込み中…</p>';
+  }
+  const rows = GRP_HIST.map((g, i) => [g, i]).filter(([g]) => inMonth(g.date));
+  return table(['日付', '定例', '参加者', ''], rows.map(([g, i]) =>
+    `<tr><td>${md(g.date)}</td><td>${esc(g.category)}<br><span class="hint">${esc(g.content)}</span></td><td>${g.members.length}人<br><span class="hint">${g.members.map(x => esc(String(x.name).replace(/^[^\p{L}\p{N}]+/u, '')) + ' ' + x.minutes + '分').join('、')}</span></td>
+     <td>${inMonth_(g.date) ? `<button class="mini" onclick="editGroup(${i})">修正</button> <button class="mini del" onclick="delGroup(${i})">削除</button>` : ''}</td></tr>`), empty);
+}
+/** 自分がリーダーの定例（管理者はすべて） */
+function leadCats() { const me = member(); return new Set((INIT && INIT.meetings || []).filter(m => ADM() || (me && m.leader === me)).map(m => m.name)); }
+function leaderOf(cat) { const m = (INIT && INIT.meetings || []).find(x => x.name === cat); return m && m.leader ? String(m.leader).replace(/^[^\p{L}\p{N}]+/u, '') : ''; }
+/** まとめ申請の一覧を読んでから fn を実行 */
+function withGroupHist(fn) {
+  if (GRP_HIST !== null) { if (fn) fn(); return; }
+  if (GRP_REQUEST) { if (fn) GRP_REQUEST.push(fn); return; }
+  const pending = fn ? [fn] : [];
+  GRP_REQUEST = pending;
+  GRP_ERROR = '';
+  google.script.run.withSuccessHandler(list => {
+    if (GRP_REQUEST !== pending) return;
+    GRP_REQUEST = null;
+    GRP_HIST = list || [];
+    if (pending.length) msg('hMsg');
+    renderHistory(true);
+    pending.forEach(callback => callback());
+  }).withFailureHandler(e => {
+    if (GRP_REQUEST !== pending) return;
+    GRP_REQUEST = null;
+    GRP_ERROR = e.message;
+    if (pending.length) msg('hMsg', 'ng', '定例を読み込めませんでした：' + e.message);
+    renderHistory(true);
+  }).getGroupHistory(member());
+}
+function clearGroupHistory() { GRP_HIST = null; GRP_REQUEST = null; GRP_ERROR = ''; }
+/** 稼働時間の i 行目が入っている、まとめ申請（GRP_HIST の番号） */
+function grpOfAct(i) {
+  const a = HIST.activities[i], n = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+  const hit = g => g.date === String(a.date).slice(0, 10) && g.category === a.category;
+  let k = GRP_HIST.findIndex(g => hit(g) && g.members.some(x => x.name === member() && n(x.full) === n(a.content)));
+  if (k < 0 && GRP_HIST.filter(hit).length === 1) k = GRP_HIST.findIndex(hit);
+  return k;
+}
+const GRP_NOT_FOUND = 'この定例のまとめ申請が見つかりませんでした。上の「定例の一覧を開く」から探してください（今月の分だけ直せます）';
+function editGroupFromAct(i) { withGroupHist(() => { const k = grpOfAct(i); if (k < 0) return msg('hMsg', 'warn', GRP_NOT_FOUND); editGroup(k); }); }
+function delGroupFromAct(i) { withGroupHist(() => { const k = grpOfAct(i); if (k < 0) return msg('hMsg', 'warn', GRP_NOT_FOUND); delGroup(k); }); }
+function invalidateGroupHistory() {
+  if ($('p-history').classList.contains('on')) return loadHistory();
+  clearGroupHistory();
+  HIST = null;
+}
+function editGroup(i) {
+  const g = GRP_HIST[i];
+  if (!g) return;
+  GRP_EDIT = g;
+  go('group');
+  $('grpCat').value = g.category; $('grpDate').value = g.date; $('grpContent').value = g.content; $('grpUrl').value = g.url;
+  $('grpMembers').innerHTML = '';
+  renderGroupMembers();
+  g.members.forEach(x => { if (!document.querySelector(`#grpMembers .gRow[data-name="${CSS.escape(x.name)}"]`)) renderGroupMembers(x.name); });
+  document.querySelectorAll('#grpMembers .gRow').forEach(r => {
+    const x = g.members.find(m => m.name === r.dataset.name);
+    r.querySelector('.gOn2').checked = !!x; r.querySelector('.gMin').value = x ? x.minutes : ''; r.querySelector('.gNext').value = x ? x.next : '';
+  });
+  grpSum();
+  $('grpEdit').style.display = 'block'; $('grpSubmit').textContent = '修正を保存'; msg('grpMsg');
+  window.scrollTo(0, 0);
+}
+function cancelGroupEdit() { GRP_EDIT = null; $('grpEdit').style.display = 'none'; $('grpSubmit').textContent = 'まとめて申請'; $('grpContent').value = ''; $('grpUrl').value = ''; $('grpMembers').innerHTML = ''; renderGroupMembers(); msg('grpMsg'); }
+function delGroup(i) {
+  const g = GRP_HIST[i];
+  if (!g || !confirm(`${md(g.date)}の「${g.category}」（${g.members.length}人分）を削除します。参加者全員の給与タブから消えます。よろしいですか？`)) return;
+  msg('hMsg', 'warn', `${g.members.length}人分を削除中…`);
+  google.script.run.withSuccessHandler(rs => {
+    const ng = rs.filter(r => !r.ok);
+    const note = [ng.length ? 'warn' : 'ok', (ng.length ? '削除しました（見つからなかった人：' + ng.map(r => r.name).join('、') + '）' : '削除しました') + `：${md(g.date)} ${g.category}（${g.members.length}人分）`];
+    if (GRP_EDIT === g) cancelGroupEdit();
+    msg('grpMsg', note[0], note[1]);
+    HIST_AFTER = note; loadHistory();
+  }).withFailureHandler(e => msg('grpMsg', 'ng', 'エラー：' + e.message)).deleteGroupActivity({ orig: g });
+}
+function sendGroup() {
+  if (needMember('grpMsg')) return;
+  const members = readGroup(), errs = [];
+  const p = { leader: member(), date: $('grpDate').value, category: $('grpCat').value, content: $('grpContent').value.trim(), url: $('grpUrl').value.trim(), members, extra: readExtras($('grpExtra'), errs) };
+  if (!p.date) errs.push('日付'); else if (!inMonth_(p.date)) return msg('grpMsg', 'ng', MONTH_NG());
+  if (!p.category) errs.push('定例');
+  if (REQ('group', 'content') && !p.content) errs.push(FC('group', 'content').label);
+  if (REQ('group', 'url') && !/^https?:\/\/\S+/.test(p.url)) errs.push(FC('group', 'url').label);
+  if (p.url && !/^https?:\/\/\S+/.test(p.url)) return msg('grpMsg', 'ng', 'URLは https:// から始めてください');
+  if (errs.length) return msg('grpMsg', 'ng', '未入力：' + errs.join('、'));
+  if (!members.length) return msg('grpMsg', 'ng', '参加したメンバーにチェックを入れてください');
+  if (members.some(x => !x.minutes)) return msg('grpMsg', 'ng', 'チェックした人全員に時間を入れてください');
+  const edit = GRP_EDIT;
+  if (edit) p.orig = edit;
+  $('grpSubmit').disabled = true; msg('grpMsg', 'warn', `${members.length}人分を${edit ? '修正' : '申請'}中…（1人数秒かかります）`);
+  const run = google.script.run.withSuccessHandler(rs => {
+    $('grpSubmit').disabled = false;
+    const ok = rs.every(r => r.status === '反映済');
+    msg('grpMsg', ok ? 'ok' : 'warn', (edit ? '修正しました\n' : '') + rs.map(r => `${r.name}：${r.minutes}分 → ${r.status}${r.reason ? '（' + r.reason + '）' : ''}`).join('\n'));
+    if (edit) { GRP_EDIT = null; $('grpEdit').style.display = 'none'; $('grpSubmit').textContent = 'まとめて申請'; }
+    invalidateGroupHistory();
+  }).withFailureHandler(e => { $('grpSubmit').disabled = false; msg('grpMsg', 'ng', 'エラー：' + e.message); });
+  if (edit) return run.updateGroupActivity(p);
+  $('grpSubmit').disabled = false;
+  bgSend({ label: `定例「${p.category}」（${members.length}人分）`, box: null, msgId: 'grpMsg',
+    reset: () => { $('grpContent').value = ''; $('grpUrl').value = ''; $('grpMembers').innerHTML = ''; renderGroupMembers(); },
+    restore: () => {   // 失敗したら入力を戻す
+      $('grpCat').value = p.category; $('grpDate').value = p.date; $('grpContent').value = p.content; $('grpUrl').value = p.url;
+      $('grpMembers').innerHTML = ''; renderGroupMembers();
+      p.members.forEach(x => { if (!document.querySelector(`#grpMembers .gRow[data-name="${CSS.escape(x.name)}"]`)) renderGroupMembers(x.name); });
+      document.querySelectorAll('#grpMembers .gRow').forEach(r => { const x = p.members.find(m => m.name === r.dataset.name); r.querySelector('.gOn2').checked = !!x; r.querySelector('.gMin').value = x ? x.minutes : ''; r.querySelector('.gNext').value = x ? x.next || '' : ''; });
+      grpSum();
+    },
+    call: run => run.submitGroupActivity(p),
+    done: rs => { invalidateGroupHistory(); const ok = rs.every(r => r.status === '反映済'); return { ok, text: ok ? '反映しました' : rs.map(r => `${r.name}：${r.minutes}分 → ${r.status}${r.reason ? '（' + r.reason + '）' : ''}`).join('\n') }; } });
+}
+
+/* ---------- 履歴（修正・削除） ---------- */
+let HISTORY_REQUEST = 0;
+function loadHistory() {
+  const request = ++HISTORY_REQUEST, name = member();
+  HIST = null;
+  clearGroupHistory();
+  $('hList').innerHTML = '';
+  $('hLead').style.display = 'none';
+  $('bulkDel').style.display = 'none';
+  if (!name) return msg('hMsg', 'warn', ADM() ? '上の「代理で入力するメンバー」を選んでください' : 'メンバーを選択してください');
+  msg('hMsg', 'warn', '読み込み中…');
+  google.script.run.withSuccessHandler(h => {
+    if (request !== HISTORY_REQUEST || member() !== name) return;
+    HIST = h;
+    if (HIST_AFTER) msg('hMsg', HIST_AFTER[0], HIST_AFTER[1]); else msg('hMsg');
+    HIST_AFTER = null;
+    renderHistory();
+  }).withFailureHandler(e => {
+    if (request === HISTORY_REQUEST && member() === name) msg('hMsg', 'ng', 'エラー：' + e.message);
+  }).getHistory(name);
+}
+const md = d => esc(String(d).slice(5).replace('-', '/'));
+const yen = n => '¥' + Number(n || 0).toLocaleString();
+const link = (u, t) => u ? ` <a href="${esc(u)}" target="_blank">${t}</a>` : '';
+function delBtn(kind, i) { return `<button class="mini del" onclick="askDel(this,'${kind}',${i})">削除</button>`; }
+const chk = (kind, i) => ADM() ? `<input type="checkbox" class="hSel" data-k="${kind}" data-i="${i}" style="width:auto"> ` : '';
+function table(head, rows, empty) { return !rows.length ? (empty ? `<p class="hint">${empty}</p>` : '') : `<table class="list"><tr>${head.map(h => `<th>${h}</th>`).join('')}</tr>${rows.join('')}</table>`; }
+function renderHistory(keepSelection = false) {
+  if (!HIST) return;
+  const picker = $('hKind'), lc = leadCats(), canSeeGroups = ADM() || lc.size > 0;
+  const groupOption = $('hKindGroup');
+  groupOption.hidden = !canSeeGroups;
+  if (picker.value === 'group' && !canSeeGroups) picker.value = 'all';
+  const k = picker.value, month = $('hMonth').value;
+  const inMonth = d => !month || String(d).slice(0, 7) === month;
+  $('bulkDel').style.display = ADM() && k !== 'group' ? '' : 'none';
+  $('hLead').style.display = !ADM() && lc.size && k !== 'group' && k !== 'all' ? '' : 'none';
+  if (lc.size) $('hLead').innerHTML = `👥 あなたがリーダーの定例（${[...lc].map(esc).join('・')}）は、下の一覧の「修正」「削除」か、<button class="mini" onclick="$('hKind').value='group';renderHistory()">定例の一覧を開く</button> から直せます（参加者全員の分がまとめて直ります）。`;
+  const kinds = [...picker.options].filter(option => option.value !== 'all' && !option.hidden);
+  const sections = kinds.filter(option => k === 'all' || option.value === k).map(option => {
+    const content = renderHistoryKind(option.value, inMonth, lc, k === 'all');
+    return k === 'all' && content ? `<section><h3>${esc(option.textContent)}</h3>${content}</section>` : content;
+  }).join('');
+  const list = $('hList'), selectionKey = box => `${box.dataset.k}:${box.dataset.i}`;
+  const selected = keepSelection ? new Set([...list.querySelectorAll('.hSel:checked')].map(selectionKey)) : null;
+  list.innerHTML = sections || '<p class="hint">該当する申請はありません</p>';
+  if (selected?.size) list.querySelectorAll('.hSel').forEach(box => { box.checked = selected.has(selectionKey(box)); });
+}
+function renderHistoryKind(k, inMonth, lc, hideEmpty) {
+  if (k === 'group') return renderGroupHist(inMonth, hideEmpty ? '' : 'まとめ申請した定例はありません');
+  const historyTable = (head, rows, empty) => table(head, rows, hideEmpty ? '' : empty);
+  const grp = c => /MTG|定例会|定例$|本幹部会/.test(c) && !/定例除く/.test(c);
+  let html = '';
+  if (k === 'activity') {
+    html = historyTable(['日付', '時間', '区分', '内容', '成果物', ''], HIST.activities.map((a, i) => [a, i]).filter(([a]) => inMonth(a.date)).map(([a, i]) =>
+      `<tr><td>${chk('activity', i)}${md(a.date)}</td><td class="num">${a.hours}h</td><td>${esc(a.category)}</td><td>${esc(a.content)}</td><td>${link(a.url, '開く')}</td>
+       <td>${grp(a.category) && !ADM() ? (lc.has(a.category) ? `<button class="mini" onclick="editGroupFromAct(${i})">修正</button> <button class="mini del" onclick="delGroupFromAct(${i})">削除</button><br><span class="hint">参加者全員の分</span>` : `<span class="hint">リーダー${leaderOf(a.category) ? '（' + esc(leaderOf(a.category)) + '）' : ''}が修正</span>`) : `<button class="mini" onclick="editAct(${i})">修正</button>${delBtn('activity', i)}`}</td></tr>`), '稼働時間の記録はありません');
+  } else if (k === 'genba' || k === 'sns') {
+    const rows = HIST.allowances.map((a, i) => [a, i]).filter(([a]) => a.type === k && inMonth(a.date));
+    const sum = rows.reduce((s, [a]) => s + Number(a.amount || 0), 0);
+    html = (rows.length ? `<p class="hint">${rows.length}件　合計 ${yen(sum)}</p>` : '') + historyTable(['日付', '内容', k === 'sns' ? '投稿' : '', '金額', ''], rows.map(([a, i]) =>
+      `<tr><td>${chk('allow', i)}${md(a.date)}</td><td>${k === 'sns' ? `<span class="badge">${esc(/投稿$/.test(a.snsKind) ? a.snsKind : a.snsKind + '投稿')}</span> ` : ''}${esc(a.content)}</td><td>${k === 'sns' ? link(a.url, '開く') : ''}</td><td class="num">${yen(a.amount)}</td><td><button class="mini" onclick="editAllow(${i})">修正</button>${delBtn('allow', i)}</td></tr>`), '記録はありません');
+  } else if (k === 'transport') {
+    const rows = HIST.transports.map((x, i) => [x, i]).filter(([x]) => inMonth(x.date));
+    const note = rows.some(([x]) => String(x.date).slice(8, 10) === '01')
+      ? '<p class="hint">1日と表示される記録には、利用日を指定していない申請も含まれます。</p>' : '';
+    html = note + historyTable(['利用日', '手段', '区間', '合計', '内訳', '状態', ''], rows.map(([x, i]) =>
+      `<tr><td>${x.mine ? chk('trans', i) : ''}${md(x.date)}</td><td>${esc(x.mode)}</td><td>${esc(x.route)}</td><td class="num">${yen(x.amount)}${x.teiki > 0 ? `<br><span class="hint">領収書${yen(x.receiptAmount)}−定期${yen(x.teiki)}</span>` : ''}${x.settle && !/^本人立替/.test(x.settle) ? `<br><span class="hint">${esc(x.settle)}</span>` : ''}</td>
+       <td>${x.split.map(s => esc(s.name) + ' ' + yen(s.amount)).join('<br>')}${x.mine ? '' : `<br><span class="hint">支払：${esc(x.payer)}</span>`}</td><td><span class="badge ${esc(x.status)}">${esc(x.status)}</span></td>
+       <td>${x.mine ? `<button class="mini" onclick="editTrans(${i})">修正</button>${delBtn('trans', i)}` : ''}</td></tr>`), '交通費の記録はありません');
+  } else {
+    html = historyTable(['申請日', '金額', 'PJ・企画', '予算元', '精算', '状態', ''], HIST.expenses.map((x, i) => [x, i]).filter(([x]) => inMonth(x.date)).map(([x, i]) =>
+      `<tr><td>${chk('expense', i)}${x.submittedDate ? md(x.submittedDate) : '—'}</td><td class="num">${yen(x.amount)}</td><td>${esc(pjL(x.pj))}</td><td>${esc(x.budget)}</td>
+       <td>${esc(x.settle)}</td><td><span class="badge ${esc(x.status)}">${esc(x.status)}</span></td>
+       <td>${canSubmitExpense() ? `<button class="mini" onclick="editExp(${i})">修正</button>` : ''}${delBtn('expense', i)}</td></tr>`), '経費の記録はありません');
+  }
+  return html;
+}
+function delOne(kind, i, ok, ng) {
+  const r = google.script.run.withSuccessHandler(ok).withFailureHandler(ng);
+  if (kind === 'activity') r.deleteActivity(member(), HIST.activities[i]);
+  else if (kind === 'allow') r.deleteAllowance(HIST.allowances[i].id, member());
+  else if (kind === 'trans') r.deleteTransport(HIST.transports[i].id, member());
+  else r.deleteExpense(HIST.expenses[i].id, member());
+}
+function askDel(btn, kind, i) {
+  if (!btn.classList.contains('sure')) { btn.classList.add('sure'); btn.textContent = '本当に削除'; setTimeout(() => { btn.classList.remove('sure'); btn.textContent = '削除'; }, 4000); return; }
+  btn.disabled = true; msg('hMsg', 'warn', '削除中…');
+  delOne(kind, i, () => { msg('hMsg', 'ok', '削除しました'); loadHistory(); }, e => { btn.disabled = false; msg('hMsg', 'ng', 'エラー：' + e.message); });
+}
+/** 管理者：チェックした記録をまとめて削除（1件ずつ順番に） */
+function bulkDelete(btn) {
+  const sel = [...document.querySelectorAll('.hSel:checked')].map(e => [e.dataset.k, Number(e.dataset.i)]);
+  if (!sel.length) return msg('hMsg', 'warn', '削除する記録にチェックを入れてください');
+  if (!btn.classList.contains('sure')) { btn.classList.add('sure'); btn.textContent = `本当に${sel.length}件削除`; setTimeout(() => { btn.classList.remove('sure'); btn.textContent = '選んだ記録をまとめて削除'; }, 5000); return; }
+  btn.disabled = true;
+  let done = 0, ng = [];
+  const step = () => {
+    if (!sel.length) { btn.disabled = false; btn.classList.remove('sure'); btn.textContent = '選んだ記録をまとめて削除'; msg('hMsg', ng.length ? 'warn' : 'ok', `${done}件削除しました` + (ng.length ? '\n' + ng.join('\n') : '')); return loadHistory(); }
+    const [k, i] = sel.shift();
+    msg('hMsg', 'warn', `削除中…（残り${sel.length + 1}件）`);
+    delOne(k, i, () => { done++; step(); }, e => { ng.push(e.message); step(); });
+  };
+  step();
+}
+function editAct(i) {
+  const a = HIST.activities[i];
+  actEdit = a;
+  $('days').innerHTML = '';
+  addDay(a.date, { minutes: Math.round(a.hours * 60), category: a.category, content: a.content, url: a.url });
+  $('aEdit').style.display = 'block'; $('addDayBtn').style.display = 'none'; $('aSubmit').textContent = '修正を保存';
+  msg('aMsg'); go('work');
+}
+function editExp(i) {
+  if (!canSubmitExpense()) return;
+  const x = HIST.expenses[i];
+  expEdit = x;
+  $('eCards').innerHTML = ''; addExp(x);
+  $('eEdit').style.display = 'block'; $('eAdd').style.display = 'none'; $('eSubmit').textContent = '修正を保存';
+  msg('eMsg'); go('expense');
+}
+// 金額の欄：マウスホイール・上下キーで1円ずつ変わらないようにする
+document.addEventListener('wheel', e => { const t = e.target; if (t.classList && t.classList.contains('yen') && t === document.activeElement) t.blur(); }, { passive: true });
+document.addEventListener('keydown', e => { if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.target.classList && e.target.classList.contains('yen')) e.preventDefault(); });
+</script>
+<script>
+/* ---------- パイナップル：写真は送る前に小さくする（通信量と待ち時間を減らす） ---------- */
+async function pineShrink(file) {
+  if (!/^image\/(jpeg|png|webp|heic|heif)/.test(file.type) || file.size < 300 * 1024 || !window.createImageBitmap) return null;   // 300KBより大きい写真は小さくしてから送る
+  try {
+    const bmp = await createImageBitmap(file);
+    const s = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));   // 長い辺1400px（領収書の字は読める）
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * s); c.height = Math.round(bmp.height * s);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.72));
+    return blob && blob.size < file.size ? blob : null;
+  } catch (e) { return null; }
+}
+function readFileInput(id) {
+  const f = $(id) && !$(id).disabled ? $(id).files[0] : null;
+  if (!f) return Promise.resolve(null);
+  if (!/^(image\/|application\/pdf)/.test(f.type)) return Promise.reject(new Error('画像かPDFを選んでください'));
+  return pineShrink(f).then(small => {
+    const src = small || f;
+    if (src.size > 10 * 1024 * 1024) throw new Error('ファイルが10MBを超えています');
+    return new Promise((ok, ng) => {
+      const rd = new FileReader();
+      rd.onload = () => ok({ name: small ? f.name.replace(/\.\w+$/, '') + '.jpg' : f.name, mime: small ? 'image/jpeg' : f.type, data: String(rd.result).split(',')[1] });
+      rd.onerror = () => ng(new Error('ファイルを読み込めませんでした'));
+      rd.readAsDataURL(src);
+    });
+  });
+}
+/* ---------- オフラインでも起動できるように ---------- */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+
+</script>
+</body></html>
